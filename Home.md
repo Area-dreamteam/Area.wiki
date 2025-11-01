@@ -1,28 +1,28 @@
 # AREA Service Implementation Wiki
 
-Welcome to the AREA Service Implementation documentation! This wiki will guide you through implementing OAuth services and automation services for the AREA platform.
+This wiki provides comprehensive documentation for implementing OAuth services and automation services for the AREA platform.
 
-## 📚 Documentation Index
+## Documentation Index
 
-### 🚀 Getting Started
+### Getting Started
 
-**New to service implementation?** Start here:
+If you're new to service implementation, start here:
 1. Read [Service vs OAuth: Quick Reference](./Service-vs-OAuth-Quick-Reference.md) to understand which type you need
 2. Follow the appropriate implementation guide for your use case
 
-### 📖 Implementation Guides
+### Implementation Guides
 
 #### [OAuth Service Implementation Guide](./Implementation-Guide.md)
 **For authentication/login services only (no automation)**
 
 Use this guide when:
-- ✅ You want to add "Login with XYZ" functionality
-- ✅ You only need user authentication
-- ✅ No automation (Actions/Reactions) needed
+- You want to add "Login with XYZ" functionality
+- You only need user authentication
+- No automation (Actions/Reactions) needed
 
 **Examples**: Google Login, Microsoft Login, GitHub Login
 
-**What you'll learn**:
+Topics covered:
 - How to implement `oauth_service` base class
 - OAuth 2.0 flow for user authentication
 - Token exchange and user information retrieval
@@ -30,7 +30,7 @@ Use this guide when:
 - Environment configuration
 - Testing and best practices
 
-**Key Features**:
+Key features:
 - Complete step-by-step walkthrough
 - Based on the clean `GithubOauth` implementation
 - Includes troubleshooting section
@@ -42,13 +42,13 @@ Use this guide when:
 **For automation services with Actions and Reactions**
 
 Use this guide when:
-- ✅ You want to add automation capabilities
-- ✅ You need Actions (triggers) and Reactions (responses)
-- ✅ You want to monitor events and perform automated tasks
+- You want to add automation capabilities
+- You need Actions (triggers) and Reactions (responses)
+- You want to monitor events and perform automated tasks
 
 **Examples**: GitHub automation, Spotify controls, Task management
 
-**What you'll learn**:
+Topics covered:
 - How to implement `Service` base class
 - Creating Actions (event triggers)
 - Creating Reactions (automated responses)
@@ -58,7 +58,7 @@ Use this guide when:
 - Using `oauth_add_link()` helper
 - Complete implementation patterns
 
-**Key Features**:
+Key features:
 - In-depth Actions and Reactions guide
 - State management patterns explained
 - Cron expression configuration
@@ -70,13 +70,13 @@ Use this guide when:
 #### [Service vs OAuth: Quick Reference](./Service-vs-OAuth-Quick-Reference.md)
 **Quick comparison and decision guide**
 
-**Perfect for**:
+Use this guide for:
 - Quick lookups while coding
 - Understanding key differences
 - Choosing between oauth_service and Service
 - Avoiding common mistakes
 
-**Includes**:
+Contents:
 - Side-by-side comparison table
 - Code examples for both approaches
 - Common pitfalls and how to avoid them
@@ -86,7 +86,7 @@ Use this guide when:
 
 ---
 
-## 🔍 Quick Reference
+## Quick Reference
 
 ### Which Guide Do I Need?
 
@@ -115,14 +115,14 @@ Do I need automation?
 | **Base Class** | `oauth_service` | `Service` |
 | **OAuth Function** | `oauth_add_login()` | `oauth_add_link()` |
 | **Redirect URL** | `/callbacks/login/{name}` | `/callbacks/link/{name}` |
-| **Needs Email** | ✅ Yes | ❌ No |
-| **Actions/Reactions** | ❌ No | ✅ Yes |
-| **Cron Jobs** | ❌ No | ✅ Yes |
+| **Needs Email** | Yes | No |
+| **Actions/Reactions** | No | Yes |
+| **Cron Jobs** | No | Yes |
 | **Example** | GithubOauth | Github |
 
 ---
 
-## 📋 Implementation Checklist
+## Implementation Checklist
 
 ### For oauth_service (Login)
 
@@ -156,7 +156,7 @@ Do I need automation?
 
 ---
 
-## 🎯 Common Use Cases
+## Common Use Cases
 
 ### Use Case 1: Third-Party Login
 **Goal**: Add "Login with XYZ" button
@@ -188,7 +188,7 @@ Do I need automation?
 
 ---
 
-## 🔗 Code Examples in Codebase
+## Code Examples in Codebase
 
 ### oauth_service Examples
 - **GithubOauth**: `server/app/services/github.py` (lines 51-134)
@@ -207,7 +207,7 @@ Do I need automation?
 
 ---
 
-## 🛠️ Development Workflow
+## Development Workflow
 
 ### 1. Planning Phase
 - [ ] Identify service capabilities
@@ -247,35 +247,37 @@ Do I need automation?
 
 ---
 
-## ⚠️ Common Mistakes to Avoid
+## Common Mistakes to Avoid
+
+> **Warning:** Using the wrong OAuth helper will cause authentication failures.
 
 ### 1. Using Wrong OAuth Helper
 ```python
-# ❌ WRONG - In Service class
+# WRONG - In Service class
 oauth_add_login(...)
 
-# ✅ CORRECT - In Service class
+# CORRECT - In Service class
 oauth_add_link(...)
 ```
 
 ### 2. Wrong Redirect URL
 ```python
-# ❌ WRONG - For Service
+# WRONG - For Service
 f"{settings.FRONT_URL}/callbacks/login/{self.name}"
 
-# ✅ CORRECT - For Service
+# CORRECT - For Service
 f"{settings.FRONT_URL}/callbacks/link/{self.name}"
 ```
 
 ### 3. Triggering Actions on First Run
 ```python
-# ❌ WRONG - Triggers immediately
+# WRONG - Triggers immediately
 def check(self, session, area_action, user_id):
     current = get_current_state()
     previous = area_action.last_state or []
     return current != previous
 
-# ✅ CORRECT - Initialize state first
+# CORRECT - Initialize state first
 def check(self, session, area_action, user_id):
     current = get_current_state()
     if not area_action.last_state:
@@ -287,12 +289,12 @@ def check(self, session, area_action, user_id):
 
 ### 4. Not Handling API Errors in Actions
 ```python
-# ❌ WRONG - Crashes cron job
+# WRONG - Crashes cron job
 def check(self, session, area_action, user_id):
     data = self.service._fetch_data(token)
     return process(data)
 
-# ✅ CORRECT - Handle gracefully
+# CORRECT - Handle gracefully
 def check(self, session, area_action, user_id):
     try:
         data = self.service._fetch_data(token)
@@ -304,7 +306,7 @@ def check(self, session, area_action, user_id):
 
 ---
 
-## 📖 Additional Resources
+## Additional Resources
 
 ### Internal Documentation
 - **Core Config**: `server/app/core/config.py` - Environment settings
@@ -322,7 +324,7 @@ def check(self, session, area_action, user_id):
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 When implementing a new service:
 
@@ -335,7 +337,7 @@ When implementing a new service:
 
 ---
 
-## 💡 Tips for Success
+## Tips for Success
 
 ### For oauth_service
 - Keep it simple - only authentication logic
@@ -364,7 +366,7 @@ When implementing a new service:
 
 ---
 
-## 🆘 Getting Help
+## Getting Help
 
 If you're stuck:
 
@@ -377,7 +379,7 @@ If you're stuck:
 
 ---
 
-## 📝 Document Structure
+## Document Structure
 
 ```
 wiki/
@@ -396,7 +398,7 @@ wiki/
 
 ---
 
-## 🎓 Learning Path
+## Learning Path
 
 ### Beginner
 1. Start with [Quick Reference](./Service-vs-OAuth-Quick-Reference.md)
@@ -416,7 +418,7 @@ wiki/
 
 ---
 
-## 🔄 Version History
+## Version History
 
 - **v1.0** - Initial documentation
   - OAuth Service Implementation Guide
@@ -425,7 +427,7 @@ wiki/
 
 ---
 
-## 📬 Feedback
+## Feedback
 
 Found an error? Have suggestions? Want to improve these guides?
 
@@ -433,6 +435,4 @@ Please open an issue or submit a pull request!
 
 ---
 
-**Happy Coding!** 🚀
-
-Remember: When in doubt, check the [Quick Reference](./Service-vs-OAuth-Quick-Reference.md) or look at existing implementations in the codebase.
+When in doubt, check the [Quick Reference](./Service-vs-OAuth-Quick-Reference.md) or look at existing implementations in the codebase.

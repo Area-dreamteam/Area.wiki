@@ -192,7 +192,7 @@ response.set_cookie(
 
 **iOS** (`Info.plist`):
 ```xml
-<!-- ⚠️ WARNING: This configuration is MISSING from your Info.plist! -->
+<!-- WARNING: This configuration is MISSING from your Info.plist! -->
 <!-- Add this before the closing </dict> tag: -->
 <key>CFBundleURLTypes</key>
 <array>

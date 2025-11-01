@@ -3,15 +3,15 @@
 ## Which One Should I Use?
 
 ### Use `oauth_service` when:
-- ✅ You only need user **authentication/login**
-- ✅ The service has NO automation capabilities
-- ✅ Example: Google Login, Microsoft Login, Generic OAuth provider
+- You only need user **authentication/login**
+- The service has NO automation capabilities
+- Example: Google Login, Microsoft Login, Generic OAuth provider
 
 ### Use `Service` when:
-- ✅ You need **automation** (Actions & Reactions)
-- ✅ Users will connect their account to perform automated tasks
-- ✅ You need to monitor events or trigger actions
-- ✅ Example: GitHub automation, Spotify actions, Task management
+- You need **automation** (Actions & Reactions)
+- Users will connect their account to perform automated tasks
+- You need to monitor events or trigger actions
+- Example: GitHub automation, Spotify actions, Task management
 
 ### Can I Have Both?
 Yes! Many services implement both:
@@ -29,10 +29,10 @@ Yes! Many services implement both:
 | **OAuth Helper** | `oauth_add_login()` | `oauth_add_link()` |
 | **Database Table** | `UserOAuthLogin` | `UserService` |
 | **Redirect URL** | `/callbacks/login/{name}` | `/callbacks/link/{name}` |
-| **Requires Email** | ✅ Yes (for user creation) | ❌ No (user exists) |
+| **Requires Email** | Yes (for user creation) | No (user exists) |
 | **User Flow** | Register/Login → User created/authenticated | User authenticated → Link service |
-| **Actions/Reactions** | ❌ None | ✅ Auto-discovered nested classes |
-| **Cron Jobs** | ❌ No | ✅ Yes, automatic |
+| **Actions/Reactions** | None | Auto-discovered nested classes |
+| **Cron Jobs** | No | Yes, automatic |
 | **OAuth Config** | `GITHUB_CLIENT_ID` | `GITHUB_LINK_CLIENT_ID` |
 | **Purpose** | Identity provider | Automation provider |
 
@@ -128,7 +128,7 @@ class Github(ServiceClass):
 
 ## Key Takeaways
 
-### 🔑 OAuth Callback Functions
+### OAuth Callback Functions
 
 ```python
 # oauth_add_login - Creates or authenticates USERS
@@ -140,7 +140,7 @@ oauth_add_link(session, name, user, token, request, is_mobile)
 #                                     ^^^^^ No email needed!
 ```
 
-### 🔑 When to Use Each
+### When to Use Each
 
 ```
 User Flow Diagram:
@@ -152,7 +152,7 @@ Service:
 Authenticated User → Link Service → Service Connected → Use Automation
 ```
 
-### 🔑 OAuth App Configuration
+### OAuth App Configuration
 
 ```
 Login OAuth App:
@@ -195,17 +195,17 @@ Do you need automation (Actions/Reactions)?
 
 ---
 
-## Common Mistakes ❌
+## Common Mistakes
 
 ### Mistake #1: Using Wrong OAuth Helper
 
 ```python
-# ❌ WRONG - In Service class
+# WRONG - In Service class
 def oauth_callback(self, ...):
     return oauth_add_login(session, self.name, user, token, email, ...)
     #      ^^^^^^^^^^^^^^^^ Wrong! This is for oauth_service
 
-# ✅ CORRECT - In Service class
+# CORRECT - In Service class
 def oauth_callback(self, ...):
     return oauth_add_link(session, self.name, user, token, ...)
     #      ^^^^^^^^^^^^^^^ Correct for Service
@@ -214,32 +214,32 @@ def oauth_callback(self, ...):
 ### Mistake #2: Wrong Redirect URL
 
 ```python
-# ❌ WRONG - In Service class
+# WRONG - In Service class
 redirect = f"{settings.FRONT_URL}/callbacks/login/{self.name}"
 
-# ✅ CORRECT - In Service class
+# CORRECT - In Service class
 redirect = f"{settings.FRONT_URL}/callbacks/link/{self.name}"
 ```
 
 ### Mistake #3: Using Same OAuth Client
 
 ```python
-# ❌ WRONG - Using login credentials for service
+# WRONG - Using login credentials for service
 client_id = settings.GITHUB_CLIENT_ID  # Login client!
 
-# ✅ CORRECT - Use separate client for service
+# CORRECT - Use separate client for service
 client_id = settings.GITHUB_LINK_CLIENT_ID  # Link client!
 ```
 
 ### Mistake #4: Expecting Email in Service Callback
 
 ```python
-# ❌ WRONG - Service callback doesn't need email
+# WRONG - Service callback doesn't need email
 def oauth_callback(self, ...):
     email = self._get_email(token)  # Unnecessary!
     return oauth_add_link(session, self.name, user, token, email, ...)
 
-# ✅ CORRECT - No email needed
+# CORRECT - No email needed
 def oauth_callback(self, ...):
     return oauth_add_link(session, self.name, user, token, request, is_mobile)
 ```
@@ -256,7 +256,7 @@ def oauth_callback(self, ...):
 4. Implement `oauth_callback()` using `oauth_add_login()`
 5. Add `SERVICENAME_CLIENT_ID` to settings
 
-📖 **Full Guide**: [Implementation-Guide.md](./Implementation-Guide.md)
+**Full Guide**: [Implementation-Guide.md](./Implementation-Guide.md)
 
 ### For Service (Automation)
 
@@ -267,7 +267,7 @@ def oauth_callback(self, ...):
 5. Add helper methods for API calls
 6. Add `SERVICENAME_LINK_CLIENT_ID` to settings
 
-📖 **Full Guide**: [Service-Implementation-Guide.md](./Service-Implementation-Guide.md)
+**Full Guide**: [Service-Implementation-Guide.md](./Service-Implementation-Guide.md)
 
 ---
 
@@ -380,12 +380,12 @@ Remember:
 
 | Service | oauth_service | Service | Both | Why |
 |---------|--------------|---------|------|-----|
-| GitHub | ✅ | ✅ | ✅ | Login + Automation |
-| Google | ✅ | ❌ | ❌ | Login only |
-| Microsoft | ✅ | ❌ | ❌ | Login only |
-| DateAndTime | ❌ | ✅ | ❌ | Automation only (no OAuth) |
-| OpenMeteo | ❌ | ✅ | ❌ | Automation only (public API) |
-| Podcast | ❌ | ✅ | ❌ | Automation only (public API) |
+| GitHub | Yes | Yes | Yes | Login + Automation |
+| Google | Yes | No | No | Login only |
+| Microsoft | Yes | No | No | Login only |
+| DateAndTime | No | Yes | No | Automation only (no OAuth) |
+| OpenMeteo | No | Yes | No | Automation only (public API) |
+| Podcast | No | Yes | No | Automation only (public API) |
 
 ---
 

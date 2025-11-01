@@ -46,8 +46,8 @@ Understanding the differences between these two base classes is **CRITICAL**:
 | **Purpose** | User authentication only | Full automation platform |
 | **OAuth Callback** | Uses `oauth_add_login()` | Uses `oauth_add_link()` |
 | **User Creation** | Creates/authenticates users | Links services to existing users |
-| **Actions/Reactions** | ❌ None | ✅ Auto-discovered |
-| **Cron Scheduling** | ❌ No | ✅ Yes, automatic |
+| **Actions/Reactions** | None | Auto-discovered |
+| **Cron Scheduling** | No | Yes, automatic |
 | **Token Storage** | `UserOAuthLogin` table | `UserService` table |
 | **Redirect URL** | `/callbacks/login/{name}` | `/callbacks/link/{name}` |
 | **OAuth Required** | Always | Optional (set in constructor) |

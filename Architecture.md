@@ -138,12 +138,12 @@ The backend's `windowCloseAndCookie()` function detects the `is_mobile` flag and
 
 ## Security Features
 
-- ✅ **CSRF Protection** - Random state tokens prevent cross-site attacks
-- ✅ **Single-Use Tokens** - State tokens deleted after validation
-- ✅ **Time Expiration** - 10-minute timeout for OAuth flows
-- ✅ **Secure Storage** - Credentials encrypted in database
-- ✅ **HTTPS Required** - All production traffic uses TLS
-- ✅ **Minimal Scopes** - Request only necessary OAuth permissions
+- **CSRF Protection** - Random state tokens prevent cross-site attacks
+- **Single-Use Tokens** - State tokens deleted after validation
+- **Time Expiration** - 10-minute timeout for OAuth flows
+- **Secure Storage** - Credentials encrypted in database
+- **HTTPS Required** - All production traffic uses TLS
+- **Minimal Scopes** - Request only necessary OAuth permissions
 
 ## Related Documentation
 

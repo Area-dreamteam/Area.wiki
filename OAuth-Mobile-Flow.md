@@ -258,7 +258,7 @@ state_token = create_state(user_id=42, is_mobile=True)
 
 ### iOS
 
-**⚠️ WARNING: iOS Deep Link Configuration is Currently Missing**
+> **Warning:** iOS Deep Link Configuration is Currently Missing
 
 The iOS app does **not** have deep link configuration in `Info.plist`. iOS OAuth flows will **fail** until this is added.
 
@@ -295,16 +295,16 @@ The iOS app does **not** have deep link configuration in `Info.plist`. iOS OAuth
 ## Security Considerations
 
 ### Token in URL
-- ✅ Token only in deep link (not logged or cached by browser)
-- ✅ Immediately stored in FlutterSecureStorage (encrypted)
-- ✅ Query parameter cleared after extraction
-- ⚠️ Visible momentarily in system logs (use HTTPS deep links in production)
+- Token only in deep link (not logged or cached by browser)
+- Immediately stored in FlutterSecureStorage (encrypted)
+- Query parameter cleared after extraction
+- **Note:** Visible momentarily in system logs (use HTTPS deep links in production)
 
 ### Deep Link Hijacking
-- ✅ Android App Links verification prevents hijacking
-- ✅ iOS Universal Links with domain verification
-- ✅ State token still validates OAuth flow legitimacy
-- ⚠️ Test custom URL schemes have lower security than app/universal links
+- Android App Links verification prevents hijacking
+- iOS Universal Links with domain verification
+- State token still validates OAuth flow legitimacy
+- **Note:** Test custom URL schemes have lower security than app/universal links
 
 ### Best Practices
 1. Use App Links (Android) / Universal Links (iOS) in production
