@@ -24,9 +24,15 @@ The service linking flow connects automation services (Spotify, Todoist, Strava,
 
 **Web**:
 ```typescript
-// User clicks "Connect Spotify"
-// JWT automatically sent via cookies
-window.location.href = `${API_URL}/oauth/index/Spotify`;
+// User clicks "Connect Spotify" - opens popup window
+import { redirectOauthAddService } from '@/app/functions/oauth';
+
+redirectOauthAddService('Spotify', userId, null);
+
+// This internally calls:
+// window.open('/api/backend/oauth/index/Spotify', 'OAuth', 'width=600,height=700')
+// JWT automatically sent via cookies (axios withCredentials: true)
+// Sets up postMessage listener for completion
 ```
 
 **Mobile**:
@@ -63,11 +69,13 @@ Backend constructs authorization URL:
 ```
 https://accounts.spotify.com/authorize
   ?client_id={CLIENT_ID}
-  &redirect_uri={BACKEND_URL}/oauth/callback/Spotify
+  &redirect_uri={FRONTEND_URL}/callbacks/link/spotify
   &response_type=code
   &scope=user-read-email user-read-private playlist-read-private
   &state={STATE_TOKEN}
 ```
+
+**Important**: The `redirect_uri` points to the **frontend callback page** (`/callbacks/link/spotify`), not directly to backend!
 
 User sees provider's consent screen for service permissions.
 
@@ -75,18 +83,25 @@ User sees provider's consent screen for service permissions.
 
 User grants requested permissions to the service.
 
-### 6. Provider Redirects Back
+### 6. Provider Redirects to Frontend Callback
 
 Provider redirects to:
 ```
-{BACKEND_URL}/oauth/callback/Spotify
+{FRONTEND_URL}/callbacks/link/spotify
   ?code=AQBx7g...
   &state=987f6543-e21c-43d2-b123-456789abcdef
 ```
 
-### 7. Backend Validates State
+The frontend callback page extracts `code` and `state`, then forwards to the backend token exchange endpoint.
 
-Endpoint: `GET /oauth/callback/{service}`
+### 7. Frontend Forwards to Backend Token Exchange
+
+The frontend callback page immediately forwards to:
+```
+{BACKEND_URL}/oauth/oauth_token/{service}?code={code}&state={state}
+```
+
+Endpoint: `GET /oauth/oauth_token/{service}`
 
 ```python
 # Validate state token (CSRF protection)
@@ -147,18 +162,20 @@ Backend calls `windowCloseAndCookie()` which detects platform:
 ```html
 <html>
   <script>
-    // Display success message
-    alert('Spotify connected successfully!');
+    // Notify parent window via postMessage
+    window.opener.postMessage({ type: "Spotify_login_complete" }, "*");
     // Close popup window
     window.close();
   </script>
 </html>
 ```
 
+The parent window's event listener receives the message and can refresh the UI to show the newly linked service.
+
 **Mobile Response**:
 ```python
 # Redirect to deep link (no new JWT needed)
-RedirectResponse(url=f"area://oauth-callback?service=Spotify&status=success")
+RedirectResponse(url=f"area://oauth?linked=true")
 ```
 
 Mobile app catches deep link and shows success notification.

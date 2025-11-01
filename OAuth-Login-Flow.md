@@ -18,8 +18,14 @@ The OAuth login flow allows users to authenticate using external OAuth providers
 
 **Web**:
 ```typescript
-// User clicks "Login with Google"
-window.location.href = `${API_URL}/oauth/login_index/Google`;
+// User clicks "Login with Google" - opens popup window
+import { redirectOauth } from '@/app/functions/oauth';
+
+redirectOauth('Google', '/explore');
+
+// This internally calls:
+// window.open('/api/backend/oauth/login_index/Google', 'OAuth Login', 'width=600,height=700')
+// And sets up a postMessage listener for completion
 ```
 
 **Mobile**:
@@ -46,11 +52,13 @@ Backend constructs authorization URL:
 ```
 https://accounts.google.com/o/oauth2/v2/auth
   ?client_id={CLIENT_ID}
-  &redirect_uri={BACKEND_URL}/oauth/login_callback/Google
+  &redirect_uri={FRONTEND_URL}/callbacks/login/google
   &response_type=code
   &scope=openid email profile
   &state={STATE_TOKEN}
 ```
+
+**Important**: The `redirect_uri` points to the **frontend callback page**, not directly to backend!
 
 User sees provider's consent screen.
 
@@ -58,18 +66,25 @@ User sees provider's consent screen.
 
 User authenticates with provider and grants permissions.
 
-### 5. Provider Redirects Back
+### 5. Provider Redirects to Frontend Callback
 
 Provider redirects to:
 ```
-{BACKEND_URL}/oauth/login_callback/Google
+{FRONTEND_URL}/callbacks/login/google
   ?code=4/0AbCdEf...
   &state=123e4567-e89b-12d3-a456-426614174000
 ```
 
-### 6. Backend Validates State
+The frontend callback page (`/callbacks/[oauth_type]/[oauth_name]/page.tsx`) receives this redirect, extracts the `code` and `state` parameters, and forwards them to the backend token exchange endpoint.
 
-Endpoint: `GET /oauth/login_callback/{service}`
+### 6. Frontend Forwards to Backend Token Exchange
+
+The frontend callback page immediately forwards to:
+```
+{BACKEND_URL}/oauth/login_oauth_token/{service}?code={code}&state={state}
+```
+
+Endpoint: `GET /oauth/login_oauth_token/{service}`
 
 ```python
 # Validate state token (CSRF protection)
@@ -156,24 +171,37 @@ jwt_token = create_access_token(data={"sub": str(user.user_id)})
 
 ### 12. Return to Client
 
-Backend calls `windowCloseAndCookie()` which detects platform:
+Backend calls `windowCloseAndCookie()` which detects platform and **sets JWT cookie via HTTP headers**:
+
+```python
+# Backend sets cookie via Set-Cookie header
+response.set_cookie(
+    key="access_token",
+    value=f"Bearer {jwt_token}",
+    httponly=True,
+    secure=True,
+    samesite="none"
+)
+```
 
 **Web Response**:
 ```html
 <html>
   <script>
-    // Set JWT cookie
-    document.cookie = "access_token=Bearer {jwt_token}";
+    // Notify parent window via postMessage
+    window.opener.postMessage({ type: "Google_login_complete" }, "*");
     // Close popup window
     window.close();
   </script>
 </html>
 ```
 
+The parent window's event listener receives the message and knows login is complete. The JWT cookie is already set by the backend.
+
 **Mobile Response**:
 ```python
-# Redirect to deep link
-RedirectResponse(url=f"area://oauth-callback?token={jwt_token}&service=Google")
+# Redirect to deep link with token in URL
+RedirectResponse(url=f"area://oauth?access_token={jwt_token}")
 ```
 
 Mobile app catches deep link and stores token in FlutterSecureStorage.
@@ -208,10 +236,12 @@ Mobile app catches deep link and stores token in FlutterSecureStorage.
 ## Security Notes
 
 - State token prevents CSRF attacks
-- State token is single-use and expires in 30 minutes
+- State token is single-use and expires in 10 minutes
+- JWT token set via HTTP-only cookies (web) or secure storage (mobile)
 - JWT token enables authenticated API requests
 - OAuth credentials stored server-side, never exposed to client
 - Refresh tokens allow long-term access without re-authentication
+- postMessage communication isolates OAuth flow in popup window
 
 ## Example Providers
 

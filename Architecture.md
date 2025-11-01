@@ -29,9 +29,17 @@ Four main endpoint patterns:
 | Endpoint | Purpose |
 |----------|---------|
 | `/oauth/login_index/{service}` | Start OAuth login flow |
-| `/oauth/login_callback/{service}` | Handle OAuth login callback |
+| `/oauth/login_oauth_token/{service}` | Handle OAuth login token exchange |
 | `/oauth/index/{service}` | Start service linking flow |
-| `/oauth/callback/{service}` | Handle service linking callback |
+| `/oauth/oauth_token/{service}` | Handle service linking token exchange |
+
+**Frontend Callback Layer** (`frontend/app/callbacks/[oauth_type]/[oauth_name]/page.tsx`)
+
+OAuth providers redirect to frontend callbacks first:
+- `/callbacks/login/{service}` - Receives OAuth provider redirect for login
+- `/callbacks/link/{service}` - Receives OAuth provider redirect for service linking
+- These frontend pages extract the `code` and `state` parameters
+- Then forward to appropriate backend token exchange endpoint above
 
 **State Manager** (`server/app/core/oauth_state.py`)
 
@@ -42,7 +50,7 @@ state_token → (user_id: int, is_mobile: bool)
 ```
 
 - Random UUID tokens
-- 30-minute expiration
+- 10-minute expiration (600 seconds)
 - Single-use (deleted after validation)
 - `user_id = -1` means login flow
 - `user_id > 0` means service linking flow
@@ -132,7 +140,7 @@ The backend's `windowCloseAndCookie()` function detects the `is_mobile` flag and
 
 - ✅ **CSRF Protection** - Random state tokens prevent cross-site attacks
 - ✅ **Single-Use Tokens** - State tokens deleted after validation
-- ✅ **Time Expiration** - 30-minute timeout for OAuth flows
+- ✅ **Time Expiration** - 10-minute timeout for OAuth flows
 - ✅ **Secure Storage** - Credentials encrypted in database
 - ✅ **HTTPS Required** - All production traffic uses TLS
 - ✅ **Minimal Scopes** - Request only necessary OAuth permissions

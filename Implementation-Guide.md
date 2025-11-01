@@ -22,29 +22,24 @@ from .services_classes import oauth_service
 
 class YourService(oauth_service):
     """Your service implementation"""
-    
-    # Service identification
-    name = "YourService"  # Must match exactly (case-sensitive)
-    
-    # Can this service be used for login/authentication?
-    oauth_login_available = True  # or False
-    
     # OAuth credentials
     client_id = os.getenv("YOUR_SERVICE_CLIENT_ID")
     client_secret = os.getenv("YOUR_SERVICE_CLIENT_SECRET")
     
-    # Callback URLs
-    redirect_uri = f"{os.getenv('BACKEND_URL')}/oauth/callback/YourService"
-    redirect_uri_login = f"{os.getenv('BACKEND_URL')}/oauth/login_callback/YourService"
+    # Callback URLs - Point to FRONTEND callback pages, not backend directly
+    redirect_uri = f"{os.getenv('FRONT_URL')}/callbacks/link/yourservice"
+    redirect_uri_login = f"{os.getenv('FRONT_URL')}/callbacks/login/yourservice"
+    
+    # Note: service name should be lowercase in the URL path
     
     # OAuth scopes (permissions)
     scopes = "user:email profile data:read"
     
-    def oauth_get_authorize_url(self, state: str, is_mobile: bool) -> str:
+    def oauth_get_authorize_url(self, state: str, is_mobile: bool, oauth_type: str) -> str:
         """Build the OAuth authorization URL"""
         
-        # Choose redirect_uri based on flow type
-        redirect = self.redirect_uri_login if is_mobile else self.redirect_uri
+        # Choose redirect_uri based on flow type (oauth_type is 'login' or 'link')
+        redirect = self.redirect_uri_login if oauth_type == 'login' else self.redirect_uri
         
         params = {
             'client_id': self.client_id,
@@ -59,10 +54,10 @@ class YourService(oauth_service):
         base_url = "https://provider.com/oauth/authorize"
         return f"{base_url}?{urlencode(params)}"
     
-    def oauth_get_token_from_code(self, code: str, is_mobile: bool) -> dict:
+    def oauth_get_token_from_code(self, code: str, is_mobile: bool, oauth_type: str) -> dict:
         """Exchange authorization code for access token"""
         
-        redirect = self.redirect_uri_login if is_mobile else self.redirect_uri
+        redirect = self.redirect_uri_login if oauth_type == 'login' else self.redirect_uri
         
         response = requests.post(
             'https://provider.com/oauth/token',
@@ -155,21 +150,28 @@ Add credentials to `.env` file:
 YOUR_SERVICE_CLIENT_ID=your_client_id_here
 YOUR_SERVICE_CLIENT_SECRET=your_client_secret_here
 
-# Make sure BACKEND_URL is set
-BACKEND_URL=http://localhost:8000
+# Make sure BACKEND_URL and FRONT_URL are set (server/.env)
+BACKEND_URL=http://localhost:8080
+FRONT_URL=http://localhost:8081
 ```
+
+**Note on Port Mappings**: When running via Docker Compose:
+- Frontend container runs on port 3000 internally, mapped to **8081** on host (`8081:3000`)
+- Backend container runs on port 8080 internally, mapped to **8080** on host (`8080:8080`)
+- Use the **host ports** (8081, 8080) in your browser and OAuth provider configuration
+- The `FRONT_URL` in `server/.env` should use the host port: `http://localhost:8081`
 
 ## Step 4: Provider Configuration
 
 Configure OAuth app in provider's developer console:
 
-**Authorized Redirect URIs**:
+**Authorized Redirect URIs** (Point to FRONTEND, not backend):
 ```
-http://localhost:8000/oauth/callback/YourService
-http://localhost:8000/oauth/login_callback/YourService
-https://your-production-domain.com/oauth/callback/YourService
-https://your-production-domain.com/oauth/login_callback/YourService
+http://localhost:8081/callbacks/link/yourservice
+http://localhost:8081/callbacks/login/yourservice
 ```
+
+**Important**: The OAuth provider redirects to the **frontend callback pages**, which then forward the code to the backend token exchange endpoints (`/oauth/oauth_token/` or `/oauth/login_oauth_token/`).
 
 **Requested Scopes**: Enable scopes matching your `scopes` string.
 
@@ -177,23 +179,34 @@ https://your-production-domain.com/oauth/login_callback/YourService
 
 ### Test OAuth Login (if enabled)
 
+**Option 1: Via Frontend (Recommended)**
 ```bash
-# Start backend
-cd server
-uvicorn app.main:app --reload
+# Start both backend and frontend
+# Backend: cd server && uvicorn app.main:app --reload
+# Frontend: cd frontend && npm run dev
 
-# Open in browser
-curl http://localhost:8000/oauth/login_index/YourService
+# Visit in browser:
+http://localhost:8081/login
+
+# Click "Login with YourService" button
 ```
 
-Should redirect to provider's consent screen.
+**Option 2: Direct Backend Test**
+```bash
+# Open in browser (will redirect to provider, then to frontend callback)
+http://localhost:8080/oauth/login_oauth_token/YourService
+```
+
+Should redirect to provider's consent screen, then back to frontend callback.
 
 ### Test Service Linking
 
 ```bash
-# First, get a valid JWT by logging in
-# Then test linking:
-curl http://localhost:8000/oauth/index/YourService \
+# First, log in to get a valid JWT cookie
+# Then visit the services page and click "Connect YourService"
+
+# Or test backend endpoint directly (must have JWT cookie):
+curl http://localhost:8080/oauth/oauth_token/YourService \
   -H "Cookie: access_token=Bearer YOUR_JWT_TOKEN"
 ```
 
@@ -201,7 +214,7 @@ curl http://localhost:8000/oauth/index/YourService \
 
 ```bash
 # Test with mobile flag
-curl "http://localhost:8000/oauth/login_index/YourService?mobile=true"
+curl "http://localhost:8080/oauth/login_oauth_token/YourService?mobile=true"
 ```
 
 Should include `is_mobile=True` in state token.

@@ -25,11 +25,16 @@ Our OAuth system serves **two distinct purposes**:
 
 ### For Web Frontend Developers
 ```typescript
-// Login with OAuth
-window.location.href = `${API_URL}/oauth/login_index/Google`;
+// Login with OAuth (opens popup window)
+import { redirectOauth } from '@/app/functions/oauth';
+redirectOauth('Google', '/explore');
 
-// Link a service
-window.location.href = `${API_URL}/oauth/index/Spotify`;
+// Link a service (opens popup window)
+import { redirectOauthAddService } from '@/app/functions/oauth';
+redirectOauthAddService('Spotify', userId, null);
+
+// The popup communicates back using postMessage API
+// JWT tokens are automatically set via HTTP-only cookies
 ```
 
 ### For Mobile Developers

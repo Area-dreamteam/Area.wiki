@@ -11,17 +11,18 @@
 - "State token not found" message
 
 **Causes**:
-1. State token expired (>30 minutes old)
+1. State token expired (>10 minutes old)
 2. Token already used (single-use tokens)
-3. Server restarted (in-memory storage cleared)
+3. Server restarted (MemoryStorage cleared)
 
 **Solutions**:
 ```python
 # Check state token lifetime
-# In oauth_state.py, states expire after 30 minutes
+# In oauth_state.py, states expire after 10 minutes (600 seconds)
 
-# Restart the OAuth flow from beginning
-window.location.href = '/oauth/login_index/Google'
+# Restart the OAuth flow from beginning (web frontend will handle popup)
+const url = `${API_URL}/oauth/login_oauth_token/Google`;
+window.open(url);
 ```
 
 #### "redirect_uri_mismatch"
@@ -31,22 +32,22 @@ window.location.href = '/oauth/login_index/Google'
 - "Redirect URI mismatch" from OAuth provider
 
 **Causes**:
-- Backend redirect_uri doesn't match provider console configuration
+- Frontend callback redirect_uri doesn't match provider console configuration
 - Protocol mismatch (http vs https)
 - Port number mismatch
 - Trailing slash difference
 
 **Solutions**:
 ```python
-# Check your service class
-redirect_uri = f"{os.getenv('BACKEND_URL')}/oauth/callback/YourService"
+# Check your service class - redirects go to FRONTEND callbacks first
+redirect_uri = f"{os.getenv('FRONT_URL')}/callbacks/{oauth_type}/{service_name}"
 
-# Verify BACKEND_URL in .env
-BACKEND_URL=http://localhost:8000  # Must match exactly
+# Verify FRONT_URL in server/.env (matches docker-compose port mapping)
+FRONT_URL=http://localhost:8081  # Must match exactly (8081 is host port for frontend)
 
-# Update provider console with exact URLs:
-# http://localhost:8000/oauth/callback/YourService
-# http://localhost:8000/oauth/login_callback/YourService
+# Update provider console with exact URLs (using FRONT_URL):
+# Login: http://localhost:8081/callbacks/login/YourService
+# Link:  http://localhost:8081/callbacks/link/YourService
 ```
 
 #### "Invalid client" or "Unauthorized"
@@ -105,11 +106,11 @@ SELECT refresh_token FROM user_service WHERE user_id = 123;
 **Solutions**:
 ```typescript
 // Use direct navigation instead of popup
-window.location.href = `${API_URL}/oauth/login_index/Google`;
+window.location.href = `${API_URL}/oauth/login_oauth_token/Google`;
 
 // Or ensure popup is triggered by user action
 button.addEventListener('click', () => {
-  window.open(`${API_URL}/oauth/login_index/Google`);
+  window.open(`${API_URL}/oauth/login_oauth_token/Google`);
 });
 ```
 
@@ -117,21 +118,27 @@ button.addEventListener('click', () => {
 
 **Symptoms**:
 - OAuth completes but callback page doesn't close
-- `window.close()` script doesn't work
+- postMessage communication fails
 
 **Causes**:
-- Browser blocks window.close() on non-popup windows
+- Backend didn't inject `windowCloseAndCookie()` script
 - Parent window already closed
+- postMessage blocked by browser
 
 **Solutions**:
 ```typescript
-// Check if opened in popup
-if (window.opener) {
-  window.close();
-} else {
-  // Redirect to home page
-  window.location.href = '/';
-}
+// In frontend callback page (/callbacks/[oauth_type]/[oauth_name]/page.tsx)
+// The backend injects a script that calls:
+// window.opener.postMessage({ type: "oauth_success" }, window.location.origin);
+// window.close();
+
+// Check parent window receives message (in parent):
+window.addEventListener('message', (event) => {
+  console.log('Received message:', event.data);
+  if (event.data.type === 'oauth_success') {
+    // Refresh auth state
+  }
+});
 ```
 
 #### JWT cookie not set
@@ -185,11 +192,15 @@ response.set_cookie(
 
 **iOS** (`Info.plist`):
 ```xml
+<!-- ⚠️ WARNING: This configuration is MISSING from your Info.plist! -->
+<!-- Add this before the closing </dict> tag: -->
 <key>CFBundleURLTypes</key>
 <array>
   <dict>
     <key>CFBundleURLSchemes</key>
     <array><string>area</string></array>
+    <key>CFBundleURLName</key>
+    <string>com.area.oauth</string>
   </dict>
 </array>
 ```
@@ -198,10 +209,10 @@ response.set_cookie(
 ```bash
 # Android
 adb shell am start -W -a android.intent.action.VIEW \
-  -d "area://oauth-callback?token=TEST&service=Google"
+  -d "area://oauth-callback?access_token=TEST&service=Google&linked=true"
 
-# iOS
-xcrun simctl openurl booted "area://oauth-callback?token=TEST&service=Google"
+# iOS (requires CFBundleURLTypes configuration first!)
+xcrun simctl openurl booted "area://oauth-callback?access_token=TEST&service=Google&linked=true"
 ```
 
 #### Token not received in app
@@ -214,20 +225,23 @@ xcrun simctl openurl booted "area://oauth-callback?token=TEST&service=Google"
 - Backend not redirecting to deep link (is_mobile=False)
 - Query parameters not parsed correctly
 - Token truncated or malformed
+- Using wrong parameter name (`token` instead of `access_token`)
 
 **Solutions**:
 ```dart
-// Debug deep link
+// Debug deep link - use correct parameter names!
 _appLinks.uriLinkStream.listen((Uri? uri) {
   print('Deep link received: $uri');
   print('Query parameters: ${uri?.queryParameters}');
   
-  final token = uri?.queryParameters['token'];
-  print('Token: $token');
+  final accessToken = uri?.queryParameters['access_token'];  // Correct name
+  final linked = uri?.queryParameters['linked'];              // For service linking
+  print('Access Token: $accessToken');
+  print('Linked: $linked');
 });
 
 // Verify backend is using mobile flag
-// GET /oauth/login_index/Google?mobile=true
+// GET /oauth/login_oauth_token/Google?mobile=true
 ```
 
 #### Browser doesn't return to app
@@ -344,14 +358,14 @@ def validate_and_get_state(state: str):
 ### Test OAuth Flow Manually
 
 ```bash
-# 1. Start OAuth flow
-curl -i http://localhost:8000/oauth/login_index/Google
+# 1. Start OAuth flow (redirect endpoint)
+curl -i http://localhost:8080/oauth/login_oauth_token/Google
 
 # 2. Copy redirect URL from Location header
 # 3. Visit URL in browser, complete OAuth
-# 4. Copy code and state from callback URL
-# 5. Complete flow manually
-curl "http://localhost:8000/oauth/login_callback/Google?code=XXX&state=YYY"
+# 4. OAuth provider redirects to: http://localhost:8081/callbacks/login/Google?code=XXX&state=YYY
+# 5. Frontend callback forwards to backend: /oauth/oauth_token/Google?code=XXX&state=YYY
+# 6. Check backend logs for token exchange and cookie setting
 ```
 
 ### Database Queries

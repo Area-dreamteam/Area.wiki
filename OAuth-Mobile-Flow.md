@@ -108,27 +108,30 @@ Backend returns redirect to Google's consent screen:
 ```
 https://accounts.google.com/o/oauth2/v2/auth
   ?client_id={CLIENT_ID}
-  &redirect_uri={BACKEND_URL}/oauth/login_callback/Google
+  &redirect_uri={FRONT_URL}/callbacks/login/Google
   &state={STATE_TOKEN}
   ...
 ```
 
-**Note**: redirect_uri points to **backend**, not mobile app!
+**Note**: redirect_uri points to **frontend callback**, not mobile app!
 
 ### 6. User Approves in Browser
 
 User authenticates with Google and grants permissions.
 
-### 7. Provider Redirects to Backend
+### 7. Provider Redirects to Frontend Callback
 
 Google redirects to:
 ```
-{BACKEND_URL}/oauth/login_callback/Google
+{FRONTEND_URL}/callbacks/login/google
   ?code=4/0AbCdEf...
   &state={STATE_TOKEN}
 ```
 
-**Same endpoint as web flow!**
+**Same callback flow as web!** The frontend callback page then forwards to the backend token exchange endpoint:
+```
+{BACKEND_URL}/oauth/login_oauth_token/Google?code={code}&state={state}
+```
 
 ### 8. Backend Validates State
 
@@ -161,16 +164,24 @@ jwt_token = create_jwt(user.user_id)
 # windowCloseAndCookie() checks is_mobile flag
 if is_mobile:
     # Redirect to deep link instead of returning HTML
+    deeplink_scheme = "areahttps" if use_https_deeplink else "area"
     return RedirectResponse(
-        url=f"area://oauth-callback?token={jwt_token}&service=Google"
+        url=f"{deeplink_scheme}://oauth?access_token={jwt_token}"
     )
 ```
+
+**Note**: The deep link uses `access_token` parameter (not `token`), and no `service` parameter for login flows.
 
 ### 12. System Browser Triggers Deep Link
 
 Browser receives deep link redirect and launches the app:
 ```
-area://oauth-callback?token=eyJ0eXAi...&service=Google
+area://oauth?access_token=eyJ0eXAi...
+```
+
+**Note**: For service linking, the deep link format is:
+```
+area://oauth?linked=true
 ```
 
 ### 13. App Detects Deep Link
@@ -178,14 +189,16 @@ area://oauth-callback?token=eyJ0eXAi...&service=Google
 ```dart
 // uriLinkStream listener (from step 3) fires
 _appLinks.uriLinkStream.listen((Uri? uri) {
-  final token = uri.queryParameters['token'];
-  final service = uri.queryParameters['service'];
+  final token = uri.queryParameters['access_token'];  // Note: 'access_token' not 'token'
   
-  // Store token securely
-  await _storage.write(key: 'jwt_token', value: token);
+  // Store token securely in specific format
+  await _storage.write(
+    key: 'session_cookie',  // Storage key
+    value: 'access_token=Bearer $token'  // Formatted value
+  );
   
   // Complete the flow
-  completer.complete(OAuthResult.success(token, service));
+  completer.complete(OAuthResult.success(token));
 });
 ```
 
@@ -209,9 +222,9 @@ The service linking flow is nearly identical, with these differences:
 
 ```dart
 // 1. Different endpoint (includes JWT)
-final jwt = await _storage.read(key: 'jwt_token');
+final sessionCookie = await _storage.read(key: 'session_cookie');
 final url = Uri.parse(
-  '${apiUrl}/oauth/index/Spotify?mobile=true&token=$jwt'
+  '${apiUrl}/oauth/index/Spotify?mobile=true&token=$sessionCookie'
 );
 
 // 2. State includes user_id (from JWT)
@@ -219,8 +232,8 @@ state_token = create_state(user_id=42, is_mobile=True)
 
 // 3. Backend stores in user_service table (not oauth_login)
 
-// 4. Deep link doesn't include new token
-// area://oauth-callback?service=Spotify&status=success
+// 4. Deep link indicates success with 'linked' parameter
+// area://oauth?linked=true
 ```
 
 ## Platform-Specific Configuration
@@ -245,7 +258,11 @@ state_token = create_state(user_id=42, is_mobile=True)
 
 ### iOS
 
-**File**: `ios/Runner/Info.plist`
+**⚠️ WARNING: iOS Deep Link Configuration is Currently Missing**
+
+The iOS app does **not** have deep link configuration in `Info.plist`. iOS OAuth flows will **fail** until this is added.
+
+**Required Configuration for `ios/Runner/Info.plist`:**
 
 ```xml
 <key>CFBundleURLTypes</key>
@@ -260,6 +277,8 @@ state_token = create_state(user_id=42, is_mobile=True)
   </dict>
 </array>
 ```
+
+**Status**: This configuration needs to be added to enable iOS OAuth support.
 
 ## Comparison: Web vs Mobile
 
