@@ -1,425 +1,654 @@
-# Implementation Guide
+# OAuth Service Implementation Guide
 
-## Adding a New OAuth Service
+This guide will walk you through implementing a new OAuth service class for authentication in the AREA platform. We'll use the `GithubOauth` class as our reference implementation.
 
-This guide walks through implementing a new OAuth service for the AREA project.
+## Table of Contents
+
+1. [Overview](#overview)
+2. [Prerequisites](#prerequisites)
+3. [Step-by-Step Implementation](#step-by-step-implementation)
+4. [Configuration](#configuration)
+5. [Testing Your Implementation](#testing-your-implementation)
+6. [Best Practices](#best-practices)
+
+---
+
+## Overview
+
+The `oauth_service` base class is designed for services that provide **OAuth login functionality only**, without automation actions/reactions. This is ideal for third-party authentication providers.
+
+### Key Responsibilities
+
+An OAuth service implementation must:
+- Generate OAuth authorization URLs
+- Handle OAuth callbacks
+- Exchange authorization codes for access tokens
+- Retrieve user information (typically email)
+- Integrate with the platform's user authentication system
+
+---
 
 ## Prerequisites
 
-- OAuth 2.0 credentials from the service provider (Client ID, Client Secret)
-- Understanding of the provider's OAuth flow
-- API documentation for the service
+Before implementing a new OAuth service, ensure you have:
 
-## Step 1: Create Service Class
+1. **OAuth Credentials**: Client ID and Client Secret from your OAuth provider
+2. **API Documentation**: Understanding of the provider's OAuth 2.0 flow
+3. **Scopes**: Knowledge of required OAuth scopes (e.g., `user`, `email`)
+4. **Endpoints**: Authorization URL, token exchange URL, and user info URL
 
-Create a new file: `server/app/services/your_service.py`
+---
+
+## Step-by-Step Implementation
+
+### Step 1: Create Your Service File
+
+Create a new file in the `server/app/services/` directory:
+
+```bash
+touch server/app/services/your_service.py
+```
+
+### Step 2: Import Required Dependencies
 
 ```python
-import os
-from urllib.parse import urlencode
-import requests
-from .services_classes import oauth_service
+"""Your Service OAuth integration.
 
-class YourService(oauth_service):
-    """Your service implementation"""
-    # OAuth credentials
-    client_id = os.getenv("YOUR_SERVICE_CLIENT_ID")
-    client_secret = os.getenv("YOUR_SERVICE_CLIENT_SECRET")
+Provides OAuth login functionality for YourService accounts.
+Allows users to authenticate using their YourService credentials.
+"""
+
+from typing import Dict, Any
+import requests
+from urllib.parse import urlencode
+from pydantic import BaseModel
+from pydantic_core import ValidationError
+from fastapi import HTTPException, Response, Request
+from sqlmodel import Session
+
+from services.oauth_lib import oauth_add_login
+from services.services_classes import oauth_service
+from models.users.user import User
+from core.config import settings
+from core.utils import generate_state
+from core.logger import logger
+```
+
+### Step 3: Define Token Response Model
+
+Create a Pydantic model to validate the OAuth token response:
+
+```python
+class YourServiceOAuthTokenRes(BaseModel):
+    """YourService OAuth token response format."""
     
-    # Callback URLs - Point to FRONTEND callback pages, not backend directly
-    redirect_uri = f"{os.getenv('FRONT_URL')}/callbacks/link/yourservice"
-    redirect_uri_login = f"{os.getenv('FRONT_URL')}/callbacks/login/yourservice"
+    access_token: str
+    token_type: str
+    scope: str  # Optional, depending on provider
+    # Add any additional fields your provider returns
+```
+
+### Step 4: Create Custom Exception Class
+
+Define a service-specific exception for API errors:
+
+```python
+class YourServiceApiError(Exception):
+    """YourService API-specific errors."""
     
-    # Note: service name should be lowercase in the URL path
+    def __init__(self, message):
+        self.message = message
+        super().__init__(self.message)
+```
+
+### Step 5: Implement the OAuth Service Class
+
+```python
+class YourServiceOauth(oauth_service):
+    """YourService OAuth service for user authentication."""
     
-    # OAuth scopes (permissions)
-    scopes = "user:email profile data:read"
+    def __init__(self) -> None:
+        # Initialize with your service's branding
+        super().__init__(
+            color="#YOUR_HEX_COLOR",  # Your service's brand color
+            img_url="/images/YourService_logo.webp"  # Logo path
+        )
     
-    def oauth_get_authorize_url(self, state: str, is_mobile: bool, oauth_type: str) -> str:
-        """Build the OAuth authorization URL"""
+    def _get_token(self, client_id: str, client_secret: str, code: str) -> YourServiceOAuthTokenRes:
+        """Exchange authorization code for access token.
         
-        # Choose redirect_uri based on flow type (oauth_type is 'login' or 'link')
-        redirect = self.redirect_uri_login if oauth_type == 'login' else self.redirect_uri
+        Args:
+            client_id: OAuth client ID
+            client_secret: OAuth client secret
+            code: Authorization code from OAuth callback
+            
+        Returns:
+            YourServiceOAuthTokenRes: Validated token response
+            
+        Raises:
+            YourServiceApiError: If token exchange fails
+        """
+        base_url = "https://your-service.com/oauth/token"
         
+        # Prepare token request parameters
         params = {
-            'client_id': self.client_id,
-            'response_type': 'code',
-            'redirect_uri': redirect,
-            'state': state,
-            'scope': self.scopes,
-            # Add any provider-specific parameters
-            'access_type': 'offline',  # Example: for refresh tokens
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "code": code,
+            "grant_type": "authorization_code"  # Most OAuth providers require this
         }
         
-        base_url = "https://provider.com/oauth/authorize"
-        return f"{base_url}?{urlencode(params)}"
-    
-    def oauth_get_token_from_code(self, code: str, is_mobile: bool, oauth_type: str) -> dict:
-        """Exchange authorization code for access token"""
-        
-        redirect = self.redirect_uri_login if oauth_type == 'login' else self.redirect_uri
-        
-        response = requests.post(
-            'https://provider.com/oauth/token',
-            data={
-                'client_id': self.client_id,
-                'client_secret': self.client_secret,
-                'code': code,
-                'redirect_uri': redirect,
-                'grant_type': 'authorization_code',
-            },
-            headers={'Accept': 'application/json'}
+        # Make token exchange request
+        r = requests.post(
+            f"{base_url}?{urlencode(params)}",
+            headers={"Accept": "application/json"}
         )
         
-        response.raise_for_status()  # Raise error on failure
-        return response.json()
-        # Expected: {
-        #   "access_token": "...",
-        #   "refresh_token": "...",  # Optional
-        #   "expires_in": 3600,
-        #   "scope": "..."
-        # }
-    
-    def oauth_get_user_info(self, access_token: str) -> dict:
-        """Fetch user information from provider"""
+        if r.status_code != 200:
+            logger.error(f"Token exchange failed: {r.status_code} - {r.text}")
+            raise YourServiceApiError("Invalid code or failed to retrieve token")
         
-        response = requests.get(
-            'https://api.provider.com/v1/user',
+        try:
+            return YourServiceOAuthTokenRes(**r.json())
+        except ValidationError as e:
+            logger.error(f"Invalid token response format: {e}")
+            raise YourServiceApiError("Invalid OAuth response")
+    
+    def _get_email(self, token: str) -> Dict[str, Any]:
+        """Fetch user email from YourService API.
+        
+        Args:
+            token: OAuth access token
+            
+        Returns:
+            Dict containing user information (must include email)
+            
+        Raises:
+            YourServiceApiError: If user info retrieval fails
+        """
+        base_url = "https://api.your-service.com/user"
+        
+        # Make authenticated request for user info
+        r = requests.get(
+            base_url,
             headers={
-                'Authorization': f'Bearer {access_token}',
-                'Accept': 'application/json'
+                "Authorization": f"Bearer {token}",  # or "token {token}" depending on provider
+                "Accept": "application/json"
             }
         )
         
-        response.raise_for_status()
-        data = response.json()
+        if r.status_code != 200:
+            logger.error(f"Failed to retrieve user info: {r.status_code} - {r.text}")
+            raise YourServiceApiError("Failed to retrieve user information")
         
-        # Map provider fields to standard format
-        return {
-            'email': data['email'],
-            'name': data.get('name', data.get('display_name', '')),
-            'id': str(data['id']),  # Service-specific user ID
-            # Add any service-specific fields
-        }
+        return r.json()
     
-    def oauth_refresh_token(self, refresh_token: str) -> dict:
-        """Refresh an expired access token (optional but recommended)"""
+    def oauth_link(self, state: str = "") -> str:
+        """Generate YourService OAuth authorization URL.
         
-        response = requests.post(
-            'https://provider.com/oauth/token',
-            data={
-                'client_id': self.client_id,
-                'client_secret': self.client_secret,
-                'refresh_token': refresh_token,
-                'grant_type': 'refresh_token',
-            },
-            headers={'Accept': 'application/json'}
-        )
+        Args:
+            state: OAuth state parameter for CSRF protection (auto-generated if empty)
+            
+        Returns:
+            str: Complete OAuth authorization URL
+        """
+        base_url = "https://your-service.com/oauth/authorize"
+        redirect = f"{settings.FRONT_URL}/callbacks/login/{self.name}"
         
-        response.raise_for_status()
-        return response.json()
-        # Expected: {
-        #   "access_token": "...",
-        #   "refresh_token": "...",  # New refresh token
-        #   "expires_in": 3600
-        # }
-```
-
-## Step 2: Register Service
-
-Add your service to `server/app/services/__init__.py`:
-
-```python
-from .your_service import YourService
-
-# Add to services list
-services = [
-    GoogleService(),
-    SpotifyService(),
-    # ... existing services
-    YourService(),  # Add your service
-]
-```
-
-## Step 3: Environment Variables
-
-Add credentials to `.env` file:
-
-```bash
-# Your Service OAuth
-YOUR_SERVICE_CLIENT_ID=your_client_id_here
-YOUR_SERVICE_CLIENT_SECRET=your_client_secret_here
-
-# Make sure BACKEND_URL and FRONT_URL are set (server/.env)
-BACKEND_URL=http://localhost:8080
-FRONT_URL=http://localhost:8081
-```
-
-**Note on Port Mappings**: When running via Docker Compose:
-- Frontend container runs on port 3000 internally, mapped to **8081** on host (`8081:3000`)
-- Backend container runs on port 8080 internally, mapped to **8080** on host (`8080:8080`)
-- Use the **host ports** (8081, 8080) in your browser and OAuth provider configuration
-- The `FRONT_URL` in `server/.env` should use the host port: `http://localhost:8081`
-
-## Step 4: Provider Configuration
-
-Configure OAuth app in provider's developer console:
-
-**Authorized Redirect URIs** (Point to FRONTEND, not backend):
-```
-http://localhost:8081/callbacks/link/yourservice
-http://localhost:8081/callbacks/login/yourservice
-```
-
-**Important**: The OAuth provider redirects to the **frontend callback pages**, which then forward the code to the backend token exchange endpoints (`/oauth/oauth_token/` or `/oauth/login_oauth_token/`).
-
-**Requested Scopes**: Enable scopes matching your `scopes` string.
-
-## Step 5: Testing
-
-### Test OAuth Login (if enabled)
-
-**Option 1: Via Frontend (Recommended)**
-```bash
-# Start both backend and frontend
-# Backend: cd server && uvicorn app.main:app --reload
-# Frontend: cd frontend && npm run dev
-
-# Visit in browser:
-http://localhost:8081/login
-
-# Click "Login with YourService" button
-```
-
-**Option 2: Direct Backend Test**
-```bash
-# Open in browser (will redirect to provider, then to frontend callback)
-http://localhost:8080/oauth/login_oauth_token/YourService
-```
-
-Should redirect to provider's consent screen, then back to frontend callback.
-
-### Test Service Linking
-
-```bash
-# First, log in to get a valid JWT cookie
-# Then visit the services page and click "Connect YourService"
-
-# Or test backend endpoint directly (must have JWT cookie):
-curl http://localhost:8080/oauth/oauth_token/YourService \
-  -H "Cookie: access_token=Bearer YOUR_JWT_TOKEN"
-```
-
-### Test Mobile Flow
-
-```bash
-# Test with mobile flag
-curl "http://localhost:8080/oauth/login_oauth_token/YourService?mobile=true"
-```
-
-Should include `is_mobile=True` in state token.
-
-## Common Patterns
-
-### Handle Provider-Specific Token Formats
-
-```python
-def oauth_get_token_from_code(self, code: str, is_mobile: bool) -> dict:
-    response = requests.post(...)
-    data = response.json()
-    
-    # Some providers return different field names
-    return {
-        'access_token': data.get('access_token') or data.get('accessToken'),
-        'refresh_token': data.get('refresh_token') or data.get('refreshToken'),
-        'expires_in': data.get('expires_in', 3600),
-    }
-```
-
-### Handle Multiple Scopes
-
-```python
-class YourService(oauth_service):
-    # For login
-    login_scopes = "user:email profile"
-    # For automation (more permissions)
-    service_scopes = "user:email profile data:read data:write"
-    
-    def oauth_get_authorize_url(self, state: str, is_mobile: bool) -> str:
-        # Use different scopes based on flow
-        scopes = self.login_scopes if is_mobile else self.service_scopes
         params = {
-            'scope': scopes,
-            # ...
+            "client_id": settings.YOURSERVICE_CLIENT_ID,
+            "redirect_uri": redirect,
+            "response_type": "code",  # Standard OAuth 2.0 parameter
+            "scope": "user email",  # Required scopes
+            "state": state if state else generate_state()
         }
-```
-
-### Error Handling
-
-```python
-def oauth_get_token_from_code(self, code: str, is_mobile: bool) -> dict:
-    try:
-        response = requests.post(...)
-        response.raise_for_status()
-        return response.json()
-    except requests.exceptions.HTTPError as e:
-        # Log error details
-        print(f"Token exchange failed: {e.response.text}")
-        raise  # Re-raise for framework to handle
-```
-
-## OAuth Variations
-
-### PKCE Flow (for mobile)
-
-Some providers require PKCE for mobile apps:
-
-```python
-import hashlib
-import base64
-import secrets
-
-def oauth_get_authorize_url(self, state: str, is_mobile: bool) -> str:
-    params = {
-        'client_id': self.client_id,
-        'response_type': 'code',
-        'redirect_uri': self.redirect_uri,
-        'state': state,
-    }
-    
-    if is_mobile:
-        # Generate PKCE parameters
-        code_verifier = base64.urlsafe_b64encode(secrets.token_bytes(32)).decode('utf-8')
-        code_challenge = base64.urlsafe_b64encode(
-            hashlib.sha256(code_verifier.encode('utf-8')).digest()
-        ).decode('utf-8')
         
-        params['code_challenge'] = code_challenge
-        params['code_challenge_method'] = 'S256'
+        # Add any provider-specific parameters
+        # params["prompt"] = "select_account"  # Example
         
-        # Store code_verifier for token exchange
-        self._pkce_verifiers[state] = code_verifier
+        return f"{base_url}?{urlencode(params)}"
     
-    return f"{base_url}?{urlencode(params)}"
+    def oauth_callback(
+        self,
+        session: Session,
+        code: str,
+        user: User | None,
+        request: Request | None = None,
+        is_mobile: bool = False,
+    ) -> Response:
+        """Handle YourService OAuth callback and create/authenticate user.
+        
+        Args:
+            session: Database session
+            code: Authorization code from OAuth provider
+            user: Existing user object (if already authenticated)
+            request: FastAPI request object
+            is_mobile: Whether the request is from mobile app
+            
+        Returns:
+            Response: HTML response with authentication cookie or mobile redirect
+            
+        Raises:
+            HTTPException: If OAuth flow fails
+        """
+        # Step 1: Exchange code for access token
+        try:
+            token_res = self._get_token(
+                settings.YOURSERVICE_CLIENT_ID,
+                settings.YOURSERVICE_CLIENT_SECRET,
+                code
+            )
+        except YourServiceApiError as e:
+            raise HTTPException(status_code=400, detail=e.message)
+        
+        # Step 2: Fetch user information
+        try:
+            user_info = self._get_email(token_res.access_token)
+        except YourServiceApiError as e:
+            raise HTTPException(status_code=400, detail=e.message)
+        
+        # Step 3: Extract email from user info
+        # Adjust based on your provider's response structure
+        user_email = user_info.get("email") or user_info.get("email_address")
+        
+        if not user_email:
+            raise HTTPException(
+                status_code=400,
+                detail="Email not provided by OAuth provider"
+            )
+        
+        # Step 4: Use oauth_lib helper to handle user creation/login
+        return oauth_add_login(  # type: ignore
+            session,
+            self.name,  # Service name (auto-set from class name)
+            user,
+            token_res.access_token,
+            user_email,
+            request,
+            is_mobile,
+        )
 ```
 
-### Device Flow (for TVs/IoT)
+---
 
-Not commonly used in AREA but possible:
+## Configuration
+
+### Step 1: Add Environment Variables
+
+Add your OAuth credentials to `server/app/core/config.py`:
 
 ```python
-def start_device_flow(self):
-    """Initiate device flow for TV/console apps"""
-    response = requests.post(
-        'https://provider.com/oauth/device',
-        data={'client_id': self.client_id}
-    )
-    data = response.json()
-    return {
-        'user_code': data['user_code'],  # Show to user
-        'verification_url': data['verification_uri'],
-        'device_code': data['device_code'],  # Store for polling
-    }
+class Settings(BaseSettings):
+    # ... existing settings ...
+    
+    YOURSERVICE_CLIENT_ID: str
+    YOURSERVICE_CLIENT_SECRET: str
 ```
+
+### Step 2: Create .env Entries
+
+Add the actual credentials to your `.env` file:
+
+```bash
+YOURSERVICE_CLIENT_ID=your_client_id_here
+YOURSERVICE_CLIENT_SECRET=your_client_secret_here
+```
+
+### Step 3: Register Service
+
+Register your service in `server/app/services/services.py`:
+
+```python
+from services.your_service import YourServiceOauth
+
+# In the oauth_login_service dictionary:
+oauth_login_service = create_service_dictionnary(oauth_service)
+```
+
+### Step 4: Add Service Logo
+
+Place your service logo in `server/images/YourService_logo.webp`
+
+---
+
+## Testing Your Implementation
+
+### Manual Testing Flow
+
+1. **Start the server**:
+   ```bash
+   cd server
+   python -m app.main
+   ```
+
+2. **Test OAuth link generation**:
+   ```bash
+   curl http://localhost:8000/api/oauth/login/YourServiceOauth
+   ```
+
+3. **Visit the generated URL** in your browser and authorize the app
+
+4. **Verify callback handling** - you should be redirected and logged in
+
+### Unit Testing
+
+Create tests in `server/app/tests/test_your_service.py`:
+
+```python
+import pytest
+from services.your_service import YourServiceOauth, YourServiceApiError
+
+def test_oauth_link_generation():
+    """Test that OAuth link is properly generated."""
+    service = YourServiceOauth()
+    link = service.oauth_link()
+    
+    assert "your-service.com/oauth/authorize" in link
+    assert "client_id" in link
+    assert "redirect_uri" in link
+    assert "state" in link
+
+def test_token_exchange_error_handling():
+    """Test that token exchange handles errors properly."""
+    service = YourServiceOauth()
+    
+    with pytest.raises(YourServiceApiError):
+        service._get_token("invalid", "invalid", "invalid_code")
+```
+
+---
 
 ## Best Practices
 
-### 1. Always Implement Token Refresh
+### 1. Error Handling
+
+Always wrap API calls in try-except blocks and provide meaningful error messages:
+
 ```python
-def oauth_refresh_token(self, refresh_token: str) -> dict:
-    # Essential for long-running applets
-    # Prevents users from re-authenticating
+try:
+    token_res = self._get_token(client_id, client_secret, code)
+except YourServiceApiError as e:
+    logger.error(f"OAuth error: {e.message}")
+    raise HTTPException(status_code=400, detail=e.message)
 ```
 
-### 2. Handle Token Expiration Gracefully
+### 2. Logging
+
+Use the logger for debugging and monitoring:
+
 ```python
-# Backend automatically calls oauth_refresh_token when:
-# - Current time > expires_at
-# - API call returns 401 Unauthorized
+from core.logger import logger
+
+logger.info(f"OAuth login initiated for service: {self.name}")
+logger.error(f"Failed to retrieve token: {error_message}")
 ```
 
-### 3. Use Minimal Scopes
+### 3. Validation
+
+Always validate API responses with Pydantic models:
+
 ```python
-# Request only what you need
-scopes = "user:email"  # Good
-scopes = "user:email profile data:read data:write admin:all"  # Bad
+try:
+    return YourServiceOAuthTokenRes(**r.json())
+except ValidationError as e:
+    logger.error(f"Invalid response format: {e}")
+    raise YourServiceApiError("Invalid OAuth response")
 ```
 
-### 4. Log OAuth Events
+### 4. State Parameter
+
+Always use the state parameter for CSRF protection:
+
 ```python
-def oauth_get_user_info(self, access_token: str) -> dict:
-    print(f"[{self.name}] Fetching user info...")
-    response = requests.get(...)
-    print(f"[{self.name}] User info retrieved: {response.status_code}")
-    return response.json()
+params["state"] = state if state else generate_state()
 ```
 
-### 5. Validate Environment Variables
+### 5. Scope Management
+
+Request only the minimum required scopes:
+
 ```python
-def __init__(self):
-    if not self.client_id or not self.client_secret:
-        raise ValueError(
-            f"{self.name}: Missing CLIENT_ID or CLIENT_SECRET in environment"
+# Good: Only request what you need
+"scope": "user email"
+
+# Avoid: Requesting unnecessary permissions
+"scope": "user email repo admin:org"  # Too broad for login-only service
+```
+
+### 6. Token Security
+
+Never log or expose access tokens:
+
+```python
+# Bad
+logger.info(f"Received token: {token}")
+
+# Good
+logger.info("Successfully received access token")
+```
+
+### 7. HTTP Headers
+
+Always include appropriate headers for API requests:
+
+```python
+headers = {
+    "Authorization": f"Bearer {token}",
+    "Accept": "application/json",
+    "User-Agent": "AREA-Platform/1.0"  # Some APIs require User-Agent
+}
+```
+
+---
+
+## Common Patterns
+
+### Pattern 1: Multiple Email Addresses
+
+Some providers return multiple emails (like GitHub):
+
+```python
+def _get_email(self, token: str) -> str:
+    """Get primary email from provider."""
+    emails = self._fetch_emails(token)
+    
+    # Find primary or verified email
+    for email in emails:
+        if email.get("primary") or email.get("verified"):
+            return email["email"]
+    
+    # Fallback to first email
+    return emails[0]["email"] if emails else None
+```
+
+### Pattern 2: Refresh Tokens
+
+If your provider supports refresh tokens:
+
+```python
+class YourServiceOAuthTokenRes(BaseModel):
+    access_token: str
+    refresh_token: str  # Add this field
+    token_type: str
+    expires_in: int  # Token expiration time
+```
+
+### Pattern 3: Mobile vs Web Flow
+
+Handle different redirect flows:
+
+```python
+def oauth_link(self, state: str = "", is_mobile: bool = False) -> str:
+    """Generate OAuth link with mobile support."""
+    base_url = "https://your-service.com/oauth/authorize"
+    
+    if is_mobile:
+        redirect = f"{settings.FRONT_URL}/callbacks/mobile/{self.name}"
+    else:
+        redirect = f"{settings.FRONT_URL}/callbacks/login/{self.name}"
+    
+    # ... rest of implementation
+```
+
+---
+
+## Troubleshooting
+
+### Issue: "Invalid redirect URI"
+
+**Solution**: Ensure your redirect URI matches exactly what's configured in your OAuth app:
+```python
+# Must match your OAuth app settings
+redirect = f"{settings.FRONT_URL}/callbacks/login/{self.name}"
+```
+
+### Issue: "Insufficient scope"
+
+**Solution**: Check that your requested scopes match your OAuth app permissions:
+```python
+"scope": "user email"  # Make sure your app has these scopes enabled
+```
+
+### Issue: "Invalid token response"
+
+**Solution**: Check the provider's response format and adjust your model:
+```python
+# Add optional fields for flexibility
+class TokenRes(BaseModel):
+    access_token: str
+    token_type: str
+    scope: str | None = None  # Make optional
+    expires_in: int | None = None
+```
+
+### Issue: "Email not found"
+
+**Solution**: Different providers structure user info differently:
+```python
+# Try multiple possible email fields
+user_email = (
+    user_info.get("email") or 
+    user_info.get("email_address") or
+    user_info.get("emailAddress") or
+    user_info.get("mail")
+)
+```
+
+---
+
+## Complete Example: Simple OAuth Service
+
+Here's a minimal but complete implementation:
+
+```python
+"""SimpleService OAuth integration."""
+
+from typing import Dict, Any
+import requests
+from urllib.parse import urlencode
+from pydantic import BaseModel
+from fastapi import HTTPException, Response, Request
+from sqlmodel import Session
+
+from services.oauth_lib import oauth_add_login
+from services.services_classes import oauth_service
+from models.users.user import User
+from core.config import settings
+from core.utils import generate_state
+
+class SimpleOAuthTokenRes(BaseModel):
+    access_token: str
+    token_type: str
+
+class SimpleApiError(Exception):
+    def __init__(self, message):
+        self.message = message
+        super().__init__(self.message)
+
+class SimpleOauth(oauth_service):
+    def __init__(self) -> None:
+        super().__init__(color="#FF5733", img_url="/images/Simple_logo.webp")
+    
+    def _get_token(self, client_id: str, client_secret: str, code: str):
+        r = requests.post(
+            "https://simple.com/oauth/token",
+            data={
+                "client_id": client_id,
+                "client_secret": client_secret,
+                "code": code,
+                "grant_type": "authorization_code"
+            }
+        )
+        if r.status_code != 200:
+            raise SimpleApiError("Token exchange failed")
+        return SimpleOAuthTokenRes(**r.json())
+    
+    def _get_email(self, token: str) -> str:
+        r = requests.get(
+            "https://api.simple.com/user",
+            headers={"Authorization": f"Bearer {token}"}
+        )
+        if r.status_code != 200:
+            raise SimpleApiError("Failed to get user info")
+        return r.json()["email"]
+    
+    def oauth_link(self, state: str = "") -> str:
+        params = {
+            "client_id": settings.SIMPLE_CLIENT_ID,
+            "redirect_uri": f"{settings.FRONT_URL}/callbacks/login/{self.name}",
+            "scope": "email",
+            "state": state or generate_state()
+        }
+        return f"https://simple.com/oauth/authorize?{urlencode(params)}"
+    
+    def oauth_callback(self, session: Session, code: str, user: User | None,
+                      request: Request | None = None, is_mobile: bool = False) -> Response:
+        try:
+            token = self._get_token(
+                settings.SIMPLE_CLIENT_ID,
+                settings.SIMPLE_CLIENT_SECRET,
+                code
+            )
+            email = self._get_email(token.access_token)
+        except SimpleApiError as e:
+            raise HTTPException(status_code=400, detail=e.message)
+        
+        return oauth_add_login(
+            session, self.name, user, token.access_token, email, request, is_mobile
         )
 ```
 
-## Debugging
+---
 
-### Enable Request Logging
-```python
-import logging
-logging.basicConfig(level=logging.DEBUG)
+## Reference: GithubOauth Implementation
 
-# Or use requests debugging
-import requests
-requests.adapters.HTTPAdapter(pool_connections=1, pool_maxsize=1, max_retries=0)
-```
+The complete `GithubOauth` implementation can be found in `server/app/services/github.py` (lines 51-134). It demonstrates:
 
-### Check State Token
-```python
-# In oauth_state.py
-def validate_and_get_state(state: str):
-    print(f"Validating state: {state}")
-    print(f"Available states: {list(_oauth_states.keys())}")
-    # ...
-```
+- Clean separation of concerns with private helper methods
+- Robust error handling with custom exceptions
+- Proper use of Pydantic for response validation
+- Integration with the oauth_lib helper functions
+- Support for both web and mobile OAuth flows
 
-### Test Provider API Directly
-```bash
-# Test authorization URL
-curl "https://provider.com/oauth/authorize?client_id=...&redirect_uri=...&state=TEST"
+---
 
-# Test token exchange (use real code from callback)
-curl -X POST "https://provider.com/oauth/token" \
-  -d "client_id=..." \
-  -d "client_secret=..." \
-  -d "code=..." \
-  -d "grant_type=authorization_code"
-```
+## Next Steps
 
-## Common Issues
+After implementing your OAuth service:
 
-**"redirect_uri_mismatch"**
-- Ensure redirect_uri in code exactly matches provider console
-- Include protocol (http/https), port, and path
-- No trailing slashes unless provider expects them
+1. **Register the service** in the database (automatic on first run)
+2. **Add frontend integration** to display the login button
+3. **Test thoroughly** with both web and mobile flows
+4. **Document any provider-specific quirks** for future maintainers
+5. **Consider implementing service linking** if your service should also support automation (see `Github` class in the same file)
 
-**"invalid_scope"**
-- Check provider documentation for correct scope format
-- Some use spaces, others use commas: `user:email profile` vs `user:email,profile`
+---
 
-**"invalid_client"**
-- Verify CLIENT_ID and CLIENT_SECRET are correct
-- Check if credentials are for correct environment (dev vs prod)
+## Additional Resources
 
-**Token not refreshing**
-- Ensure `oauth_refresh_token()` is implemented
-- Check if provider issued a refresh_token (some don't)
-- Verify refresh_token is stored in database
+- [OAuth 2.0 Specification](https://oauth.net/2/)
+- [FastAPI Documentation](https://fastapi.tiangolo.com/)
+- [Pydantic Models](https://docs.pydantic.dev/)
+- [SQLModel Documentation](https://sqlmodel.tiangolo.com/)
 
-## Related Documentation
-
-- [Architecture](Architecture.md) - System overview
-- [OAuth Login Flow](OAuth-Login-Flow.md) - Login flow details
-- [Service Linking Flow](OAuth-Service-Linking.md) - Service linking details
-- [Troubleshooting](Troubleshooting.md) - Common problems and solutions
+For questions or issues, please refer to the main project documentation or open an issue on GitHub.
