@@ -4,6 +4,10 @@ This wiki provides comprehensive documentation for implementing OAuth services a
 
 ## Documentation Index
 
+### User Documentation
+
+- **[User Journey Guide (PDF)](./User-journey_AREA.pdf)** - Complete guide for end users on how to use the AREA platform, from registration to creating and managing applets
+
 ### Getting Started
 
 If you're new to service implementation, start here:
