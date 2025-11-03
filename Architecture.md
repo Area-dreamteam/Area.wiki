@@ -267,6 +267,8 @@ Each service implements:
 
 ### 3. Database (PostgreSQL)
 
+#### OAuth Database Tables
+
 **Four main tables:**
 
 **`users`** - Core user accounts
@@ -327,7 +329,7 @@ The backend's `windowCloseAndCookie()` function detects the `is_mobile` flag and
 - **Web**: Returns HTML with `<script>window.close()</script>`
 - **Mobile**: Returns `RedirectResponse` to deep link with token in query params
 
-## Security Features
+## OAuth Security
 
 - **CSRF Protection** - Random state tokens prevent cross-site attacks
 - **Single-Use Tokens** - State tokens deleted after validation

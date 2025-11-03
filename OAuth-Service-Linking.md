@@ -6,6 +6,8 @@ The service linking flow connects automation services (Spotify, Todoist, Strava,
 
 ![OAuth Service Linking Flow](oauth_link_service.png)
 
+> **Architecture Reference**: For OAuth architecture components, state token validation, frontend callback layer, and security mechanisms, see [OAuth Architecture in Architecture.md](Architecture.md#oauth-architecture).
+
 ## When to Use
 
 - **After user login** - User is already authenticated with JWT
@@ -182,15 +184,7 @@ Mobile app catches deep link and shows success notification.
 
 ## Database Changes
 
-### Tables Modified
-
-**`user_service` table**
-- New row created (or existing row updated if re-linking)
-- Contains: `user_id`, `service_name`, `access_token`, `refresh_token`, `expires_at`
-
-**No changes to**:
-- `users` table (user already exists)
-- `oauth_login` table (different table for login providers)
+The service linking flow stores credentials in the `user_service` table (not `oauth_login`). For complete database schema details, see [OAuth Database Tables in Architecture.md](Architecture.md#oauth-database-tables).
 
 ## Key Characteristics
 
@@ -247,10 +241,10 @@ Backend updates `user_service` with new tokens automatically.
 ## Security Notes
 
 - User must be authenticated before linking (prevents unauthorized links)
-- State token validates the linking request came from your backend
-- Service credentials stored server-side, never exposed to client
-- One connection per service prevents token confusion
+- One connection per service prevents token confusion (`UNIQUE(user_id, service_name)` constraint)
 - Refresh tokens enable long-term automation without re-authorization
+
+For comprehensive OAuth security details (state tokens, CSRF protection, credential storage), see [OAuth Security in Architecture.md](Architecture.md#oauth-security).
 
 ## Related Documentation
 

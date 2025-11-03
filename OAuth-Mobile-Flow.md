@@ -6,46 +6,25 @@ Mobile apps use a specialized OAuth flow that leverages deep links and external 
 
 ![OAuth Mobile Flow](oauth_mobile.png)
 
+> **Architecture Reference**: For OAuth architecture components, state token validation, and the `windowCloseAndCookie()` function, see [OAuth Architecture in Architecture.md](Architecture.md#oauth-architecture).
+
 ## Key Difference from Web
 
-**Critical Detail**: The OAuth provider **always redirects to the backend callback**, never directly to the mobile app.
+**Critical Detail**: The OAuth provider **always redirects to the frontend callback layer**, which then forwards to the backend, never directly to the mobile app.
 
 The backend detects it's a mobile request via the `is_mobile` flag in the state token, then:
 - **Web**: Returns HTML with `window.close()` script
 - **Mobile**: Redirects to deep link `area://oauth-callback?token={jwt}&service={name}`
 
-## Architecture Components
+## Mobile-Specific Components
 
 ### Flutter App Components
 
-**OAuthService** (`mobile/lib/services/oauth_service.dart`)
-- Manages OAuth flows for login and service linking
-- Handles browser launch and deep link detection
-- Stores tokens in FlutterSecureStorage
+- **OAuthService** (`mobile/lib/services/oauth_service.dart`) - Manages OAuth flows, browser launch, and deep link detection
+- **AppLinks** (Flutter package) - Listens for deep link events via `uriLinkStream`
+- **FlutterSecureStorage** - Encrypted storage for JWT tokens and operation context
 
-**AppLinks** (Flutter package)
-- Listens for deep link events via `uriLinkStream`
-- Detects when OAuth callback returns to app
-
-**FlutterSecureStorage**
-- Encrypted storage for JWT tokens
-- Stores operation context during OAuth flow
-
-### Backend Components
-
-**windowCloseAndCookie()** (`server/app/services/oauth_lib.py`)
-```python
-def windowCloseAndCookie(id, name, request, is_mobile, is_login, use_https_deeplink):
-    if is_mobile:
-        # Redirect to deep link for mobile
-        protocol = "areahttps" if use_https_deeplink else "area"
-        return RedirectResponse(
-            url=f"{protocol}://oauth-callback?token={jwt}&service={name}"
-        )
-    else:
-        # Return HTML with window.close() for web
-        return HTMLResponse(content=f"<script>window.close()</script>")
-```
+Backend component details (including `windowCloseAndCookie()`) are covered in [OAuth Architecture](Architecture.md#oauth-architecture).
 
 ## Complete Flow (Login Example)
 
@@ -270,23 +249,13 @@ state_token = create_state(user_id=42, is_mobile=True)
 
 ## Security Considerations
 
-### Token in URL
-- Token only in deep link (not logged or cached by browser)
-- Immediately stored in FlutterSecureStorage (encrypted)
-- Query parameter cleared after extraction
-- **Note:** Visible momentarily in system logs (use HTTPS deep links in production)
+Mobile-specific security concerns:
 
-### Deep Link Hijacking
-- Android App Links verification prevents hijacking
-- State token still validates OAuth flow legitimacy
-- **Note:** Test custom URL schemes have lower security than app/universal links
+- **Token in URL**: Token only appears momentarily in deep link, immediately stored in FlutterSecureStorage (encrypted)
+- **Deep Link Hijacking**: Android App Links verification prevents hijacking; state token validates legitimacy
+- **Best Practices**: Use App Links (Android) in production, implement timeouts, use HTTPS deep link scheme (`areahttps://`)
 
-### Best Practices
-1. Use App Links (Android) in production
-2. Set short token expiration times
-3. Clear query parameters after reading
-4. Implement timeout for OAuth flows
-5. Use HTTPS for deep link scheme (`areahttps://`)
+For general OAuth security (state tokens, CSRF protection, token storage), see [OAuth Security in Architecture.md](Architecture.md#oauth-security).
 
 ## Common Issues
 

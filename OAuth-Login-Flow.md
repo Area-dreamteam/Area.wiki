@@ -6,6 +6,8 @@ The OAuth login flow allows users to authenticate using external OAuth providers
 
 ![OAuth Login Flow](oauth_login.png)
 
+> **Architecture Reference**: For detailed information about OAuth architecture components, state token validation, database schemas, and security mechanisms, see the [OAuth Architecture section in Architecture.md](Architecture.md#oauth-architecture).
+
 ## When to Use
 
 - **New user registration** via OAuth provider
@@ -208,19 +210,7 @@ Mobile app catches deep link and stores token in FlutterSecureStorage.
 
 ## Database Changes
 
-### Tables Modified
-
-**1. `users` table**
-- New row created (or existing row found)
-- Contains: `user_id`, `email`, `name`
-
-**2. `oauth_login` table**
-- New row created (or existing row updated)
-- Contains provider credentials: `access_token`, `refresh_token`, `expires_at`
-
-**3. `user_oauth_login` table**
-- Links the user to their OAuth provider
-- Allows one user to have multiple OAuth login methods
+The login flow interacts with three main tables: `users`, `oauth_login`, and `user_oauth_login`. For complete database schema details, see [OAuth Database Tables in Architecture.md](Architecture.md#oauth-database-tables).
 
 ## Key Characteristics
 
@@ -235,13 +225,12 @@ Mobile app catches deep link and stores token in FlutterSecureStorage.
 
 ## Security Notes
 
-- State token prevents CSRF attacks
-- State token is single-use and expires in 10 minutes
+- State token prevents CSRF attacks (single-use, 10-minute expiration)
 - JWT token set via HTTP-only cookies (web) or secure storage (mobile)
-- JWT token enables authenticated API requests
 - OAuth credentials stored server-side, never exposed to client
 - Refresh tokens allow long-term access without re-authentication
-- postMessage communication isolates OAuth flow in popup window
+
+For comprehensive security details, see [OAuth Security in Architecture.md](Architecture.md#oauth-security).
 
 ## Example Providers
 

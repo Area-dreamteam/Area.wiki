@@ -2,7 +2,11 @@
 
 This guide will walk you through implementing a complete `Service` class with Actions and Reactions for automation in the AREA platform. We'll use the `Github` service class as our reference implementation.
 
-> **Note**: This guide covers full automation services with Actions/Reactions. If you only need OAuth login without automation, see the [OAuth Service Implementation Guide](./Implementation-Guide.md).
+> **Related Documentation**:
+> - [OAuth Architecture](Architecture.md#oauth-architecture) - Understand the OAuth flow architecture and components
+> - [OAuth Service Linking Flow](OAuth-Service-Linking.md) - See how service linking flows work in detail
+> - [OAuth Service Implementation Guide](./Implementation-Guide.md) - For OAuth login-only services (no automation)
+> - [Service vs OAuth Quick Reference](Service-vs-OAuth-Quick-Reference.md) - Quick comparison between service types
 
 ## Table of Contents
 

@@ -2,6 +2,11 @@
 
 This guide will walk you through implementing a new OAuth service class for authentication in the AREA platform. We'll use the `GithubOauth` class as our reference implementation.
 
+> **Related Documentation**:
+> - [OAuth Architecture](Architecture.md#oauth-architecture) - Understand the OAuth flow architecture and components
+> - [OAuth Login Flow](OAuth-Login-Flow.md) - See how OAuth login flows work in detail
+> - [Service Implementation Guide](Service-Implementation-Guide.md) - For services with automation (actions/reactions)
+
 ## Table of Contents
 
 1. [Overview](#overview)

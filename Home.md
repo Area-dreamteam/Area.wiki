@@ -8,11 +8,24 @@ This wiki provides comprehensive documentation for implementing OAuth services a
 
 - **[User Journey Guide (PDF)](./User-journey_AREA.pdf)** - Complete guide for end users on how to use the AREA platform, from registration to creating and managing applets
 
+### Architecture Documentation
+
+- **[Architecture Overview](./Architecture.md)** - Complete AREA platform architecture
+  - System overview with architecture diagram
+  - Technology stack and component details
+  - Client, backend, data, and external service layers
+  - Data flow and OAuth architecture
+  - Containerization with Docker
+  - CI/CD pipeline and deployment
+  - Performance, scalability, and security considerations
+
+
 ### Getting Started
 
 #### For Platform Development
 If you're contributing to the frontend, mobile, or backend:
-1. Choose your platform guide below:
+1. Start with the [Architecture Overview](./Architecture.md) to understand the system design
+2. Choose your platform guide below:
    - [Frontend Contributing Guide](./Frontend-Contributing-Guide.md) - Web application (Next.js)
    - [Mobile Contributing Guide](./mobile-implementation-Guide.md) - Mobile application (Flutter)
    - [Server Contributing Guide](./Server-Contributing-Guide.md) - Backend API (FastAPI)
@@ -259,6 +272,10 @@ Do I need automation?
 ---
 ## OAuth Flow Documentation
 
+### Architecture and System Design
+- **[Architecture Overview](./Architecture.md)** - Complete platform architecture with diagrams
+  - OAuth architecture section with detailed flows
+
 ### General OAuth Flows
 - **[OAuth Login Flow](./OAuth-Login-Flow.md)** - Standard OAuth authentication flow for web
 - **[OAuth Service Linking](./OAuth-Service-Linking.md)** - Connecting third-party services to user accounts
@@ -270,15 +287,8 @@ Do I need automation?
 
 ---
 
-## Additional Resources
 
-### Internal Documentation
-- **Core Config**: `server/app/core/config.py` - Environment settings
-- **Database Models**: `server/app/models/` - Data structures
-- **API Routes**: `server/app/api/` - API endpoints
-- **Cron System**: `server/app/cron/` - Job scheduling
-
-### External Resources
+## External Resources
 - [OAuth 2.0 Specification](https://oauth.net/2/)
 - [FastAPI Documentation](https://fastapi.tiangolo.com/)
 - [Pydantic Models](https://docs.pydantic.dev/)
@@ -292,18 +302,11 @@ Do I need automation?
 
 ## Contributing
 
-When implementing a new service:
-
-1. **Follow the guides** - Use the appropriate guide for your service type
-2. **Use existing services as reference** - Look at similar implementations
-3. **Add comprehensive logging** - Help with debugging and monitoring
-4. **Write tests** - Ensure reliability
-5. **Document quirks** - Note any service-specific behaviors
-6. **Update this wiki** - If you discover something not documented
+Refer to the [contributing guide](https://github.com/Area-dreamteam/Area/blob/main/HOWTOCONTRIBUTE.md) in the main repository
 
 ---
 
-## Tips for Success
+## Good Practices
 
 ### For oauth_service
 - Keep it simple - only authentication logic
@@ -347,29 +350,24 @@ If you're stuck:
 ## Learning Path
 
 ### Beginner
-1. Start with [Quick Reference](./Service-vs-OAuth-Quick-Reference.md)
-2. Read [OAuth Service Guide](./Implementation-Guide.md)
-3. Implement a simple login service (e.g., Generic OAuth provider)
+1. Start with [Architecture Overview](./Architecture.md) to understand the platform
+2. Read [Quick Reference](./Service-vs-OAuth-Quick-Reference.md) for service types
+3. Read [OAuth Service Guide](./Implementation-Guide.md)
+4. Implement a simple login service (e.g., Generic OAuth provider)
 
 ### Intermediate
-1. Read [Service Implementation Guide](./Service-Implementation-Guide.md)
-2. Study the `DateAndTime` service (simplest Service example)
-3. Implement a simple automation service with one Action
+1. Review the architecture's [Service Layer](./Architecture.md) section
+2. Read [Service Implementation Guide](./Service-Implementation-Guide.md)
+3. Study the `DateAndTime` service (simplest Service example)
+4. Implement a simple automation service with one Action
 
 ### Advanced
-1. Study the full `Github` implementation
-2. Implement both oauth_service and Service for one provider
-3. Add complex Actions with state management
-4. Implement multiple Reactions with API operations
-
----
-
-## Version History
-
-- **v1.0** - Initial documentation
-  - OAuth Service Implementation Guide
-  - Service Implementation Guide
-  - Quick Reference Guide
+1. Study the complete [Architecture Overview](./Architecture.md) including CI/CD pipeline
+2. Understand the [OAuth Architecture](./Architecture.md) section in depth
+3. Study the full `Github` implementation
+4. Implement both oauth_service and Service for one provider
+5. Add complex Actions with state management
+6. Implement multiple Reactions with API operations
 
 ---
 
