@@ -183,7 +183,7 @@ The database architecture separates two OAuth use cases (see [[Architecture#oaut
 
 **Example:**
 - GitHub OAuth for login → stored in `oauth_login` (see [[Architecture#oauth-login-flow|OAuth Login Flow]])
-- GitHub service for automation (e.g., monitor commits) → stored in `user_service` (see [[Architecture#service-linking-flow|Service Linking Flow]])
+- GitHub service for automation (e.g., monitor commits) → stored in `user_service` (see [[Architecture#service-linking-flow-1|Service Linking Flow]])
 - A user can have both simultaneously
 
 ## Data Flow Examples
