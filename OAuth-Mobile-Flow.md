@@ -256,30 +256,6 @@ state_token = create_state(user_id=42, is_mobile=True)
 </activity>
 ```
 
-### iOS
-
-> **Warning:** iOS Deep Link Configuration is Currently Missing
-
-The iOS app does **not** have deep link configuration in `Info.plist`. iOS OAuth flows will **fail** until this is added.
-
-**Required Configuration for `ios/Runner/Info.plist`:**
-
-```xml
-<key>CFBundleURLTypes</key>
-<array>
-  <dict>
-    <key>CFBundleURLSchemes</key>
-    <array>
-      <string>area</string>
-    </array>
-    <key>CFBundleURLName</key>
-    <string>com.area.oauth</string>
-  </dict>
-</array>
-```
-
-**Status**: This configuration needs to be added to enable iOS OAuth support.
-
 ## Comparison: Web vs Mobile
 
 | Aspect | Web | Mobile |
@@ -302,12 +278,11 @@ The iOS app does **not** have deep link configuration in `Info.plist`. iOS OAuth
 
 ### Deep Link Hijacking
 - Android App Links verification prevents hijacking
-- iOS Universal Links with domain verification
 - State token still validates OAuth flow legitimacy
 - **Note:** Test custom URL schemes have lower security than app/universal links
 
 ### Best Practices
-1. Use App Links (Android) / Universal Links (iOS) in production
+1. Use App Links (Android) in production
 2. Set short token expiration times
 3. Clear query parameters after reading
 4. Implement timeout for OAuth flows

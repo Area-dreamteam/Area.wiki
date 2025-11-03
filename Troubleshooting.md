@@ -71,30 +71,6 @@ echo $YOUR_SERVICE_CLIENT_SECRET
 # Ensure environment variables are loaded
 ```
 
-#### "Token refresh failed"
-
-**Symptoms**:
-- Applets stop working after some time
-- "Refresh token invalid" errors
-
-**Causes**:
-- Refresh token expired or revoked
-- Provider doesn't support refresh tokens
-- `oauth_refresh_token()` not implemented
-
-**Solutions**:
-```python
-# Implement token refresh
-def oauth_refresh_token(self, refresh_token: str) -> dict:
-    response = requests.post(...)
-    return response.json()
-
-# Check if refresh_token exists in database
-SELECT refresh_token FROM user_service WHERE user_id = 123;
-
-# If null or invalid, user must re-authenticate
-```
-
 ### Web Frontend Issues
 
 #### OAuth popup blocked
@@ -176,7 +152,6 @@ response.set_cookie(
 **Causes**:
 - Deep link scheme not configured
 - App Links verification failed (Android)
-- Universal Links not set up (iOS)
 
 **Solutions**:
 
@@ -190,29 +165,12 @@ response.set_cookie(
 </intent-filter>
 ```
 
-**iOS** (`Info.plist`):
-```xml
-<!-- WARNING: This configuration is MISSING from your Info.plist! -->
-<!-- Add this before the closing </dict> tag: -->
-<key>CFBundleURLTypes</key>
-<array>
-  <dict>
-    <key>CFBundleURLSchemes</key>
-    <array><string>area</string></array>
-    <key>CFBundleURLName</key>
-    <string>com.area.oauth</string>
-  </dict>
-</array>
-```
 
 **Test manually**:
 ```bash
 # Android
 adb shell am start -W -a android.intent.action.VIEW \
   -d "area://oauth-callback?access_token=TEST&service=Google&linked=true"
-
-# iOS (requires CFBundleURLTypes configuration first!)
-xcrun simctl openurl booted "area://oauth-callback?access_token=TEST&service=Google&linked=true"
 ```
 
 #### Token not received in app
@@ -277,7 +235,6 @@ print(f"Mobile: {is_mobile}, redirecting to: {deep_link_url}")
 **Solutions**:
 ```dart
 // Android: Ensure minSdkVersion >= 18
-// ios/Podfile: platform :ios, '12.0'
 
 // Handle storage errors
 try {

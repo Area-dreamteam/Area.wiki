@@ -10,7 +10,15 @@ This wiki provides comprehensive documentation for implementing OAuth services a
 
 ### Getting Started
 
-If you're new to service implementation, start here:
+#### For Platform Development
+If you're contributing to the frontend, mobile, or backend:
+1. Choose your platform guide below:
+   - [Frontend Contributing Guide](./Frontend-Contributing-Guide.md) - Web application (Next.js)
+   - [Mobile Contributing Guide](./mobile-implementation-Guide.md) - Mobile application (Flutter)
+   - [Server Contributing Guide](./Server-Contributing-Guide.md) - Backend API (FastAPI)
+
+#### For Service Implementation
+If you're adding new services or OAuth integrations:
 1. Read [Service vs OAuth: Quick Reference](./Service-vs-OAuth-Quick-Reference.md) to understand which type you need
 2. Follow the appropriate implementation guide for your use case
 
@@ -247,66 +255,18 @@ Do I need automation?
 - [ ] Document service-specific quirks
 - [ ] Add code comments
 - [ ] Update README if needed
-- [ ] Document API rate limits
 
 ---
+## OAuth Flow Documentation
 
-## Common Mistakes to Avoid
+### General OAuth Flows
+- **[OAuth Login Flow](./OAuth-Login-Flow.md)** - Standard OAuth authentication flow for web
+- **[OAuth Service Linking](./OAuth-Service-Linking.md)** - Connecting third-party services to user accounts
 
-> **Warning:** Using the wrong OAuth helper will cause authentication failures.
-
-### 1. Using Wrong OAuth Helper
-```python
-# WRONG - In Service class
-oauth_add_login(...)
-
-# CORRECT - In Service class
-oauth_add_link(...)
-```
-
-### 2. Wrong Redirect URL
-```python
-# WRONG - For Service
-f"{settings.FRONT_URL}/callbacks/login/{self.name}"
-
-# CORRECT - For Service
-f"{settings.FRONT_URL}/callbacks/link/{self.name}"
-```
-
-### 3. Triggering Actions on First Run
-```python
-# WRONG - Triggers immediately
-def check(self, session, area_action, user_id):
-    current = get_current_state()
-    previous = area_action.last_state or []
-    return current != previous
-
-# CORRECT - Initialize state first
-def check(self, session, area_action, user_id):
-    current = get_current_state()
-    if not area_action.last_state:
-        area_action.last_state = current
-        session.commit()
-        return False  # Don't trigger on init
-    # ... check for changes
-```
-
-### 4. Not Handling API Errors in Actions
-```python
-# WRONG - Crashes cron job
-def check(self, session, area_action, user_id):
-    data = self.service._fetch_data(token)
-    return process(data)
-
-# CORRECT - Handle gracefully
-def check(self, session, area_action, user_id):
-    try:
-        data = self.service._fetch_data(token)
-    except Exception as e:
-        logger.error(f"Check failed: {e}")
-        return False
-    return process(data)
-```
+### Mobile-Specific OAuth
+- **[OAuth Mobile Flow](./OAuth-Mobile-Flow.md)** - Mobile OAuth implementation with deep links
+  - Mobile-specific callback handling
+  - Security considerations for mobile
 
 ---
 
@@ -325,6 +285,8 @@ def check(self, session, area_action, user_id):
 - [SQLModel Documentation](https://sqlmodel.tiangolo.com/)
 - [Cron Expression Guide](https://crontab.guru/)
 - [Python Requests Library](https://requests.readthedocs.io/)
+- [Flutter Documentation](https://docs.flutter.dev/)
+- [Next.js Documentation](https://nextjs.org/docs)
 
 ---
 
@@ -378,27 +340,7 @@ If you're stuck:
 2. **Look at existing implementations** - Find a similar service
 3. **Check the Quick Reference** - For common issues
 4. **Review Common Mistakes** - You might be hitting a known issue
-5. **Check logs** - Look for error messages
 6. **Ask for help** - Open an issue with details
-
----
-
-## Document Structure
-
-```
-wiki/
-├── README.md (this file)
-│   └── Overview and navigation
-│
-├── Implementation-Guide.md
-│   └── oauth_service (Login) implementation
-│
-├── Service-Implementation-Guide.md
-│   └── Service (Automation) implementation
-│
-└── Service-vs-OAuth-Quick-Reference.md
-    └── Quick comparison and decision guide
-```
 
 ---
 
