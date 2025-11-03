@@ -399,8 +399,8 @@ If unable to connect to the backend:
 
 - [[OAuth-Mobile-Flow]] - Mobile-specific OAuth implementation
 - [[Architecture]] - Overall system architecture
-  - [[Architecture#client-layer|Client layer]] (mobile components)
-  - [[Architecture#oauth-architecture|OAuth architecture]] details
+  - [[Client layer|Architecture#client-layer]] (mobile components)
+  - [[OAuth architecture|Architecture#oauth-architecture]] details
 - [[Troubleshooting]] - Common issues and solutions
 - [[Frontend-Contributing-Guide]] - Web frontend development
 - [[Server-Contributing-Guide]] - Backend development

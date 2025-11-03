@@ -6,7 +6,7 @@ The service linking flow connects automation services (Spotify, Todoist, Strava,
 
 ![OAuth Service Linking Flow](oauth_link_service.png)
 
-> **Architecture Reference**: For OAuth architecture components, state token validation, frontend callback layer, and security mechanisms, see [[Architecture#oauth-architecture|OAuth Architecture]].
+> **Architecture Reference**: For OAuth architecture components, state token validation, frontend callback layer, and security mechanisms, see [[OAuth Architecture|Architecture#oauth-architecture]].
 
 ## When to Use
 

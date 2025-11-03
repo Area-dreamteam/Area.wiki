@@ -1,7 +1,7 @@
 # Troubleshooting OAuth
 
 > **Related Documentation**:
-> - [[Architecture#oauth-architecture|OAuth Architecture]] - Understand OAuth system design
+> - [[OAuth Architecture|Architecture#oauth-architecture]] - Understand OAuth system design
 > - [[OAuth-Login-Flow]] - OAuth authentication flow details
 > - [[OAuth-Service-Linking]] - Service linking flow details
 > - [[OAuth-Mobile-Flow]] - Mobile-specific OAuth implementation

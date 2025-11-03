@@ -83,13 +83,13 @@ The system is organized into five distinct layers:
 
 #### PostgreSQL Database
 - **Schema**:
-  - [[Database-Architecture#users-table-users|`users`]] - User accounts and profiles
-  - [[Database-Architecture#oauth-login-tables|`oauth_login`]] - Authentication provider credentials
-  - [[Database-Architecture#oauth-login-tables|`user_oauth_login`]] - Many-to-many relationship for user logins
-  - [[Database-Architecture#service-connection-table-user_service|`user_service`]] - Service connection credentials and tokens
-  - [[Database-Architecture#areas-table-areas|`areas`]] - User-created automation workflows
-  - [[Database-Architecture#actions-table-actions|`actions`]] and [[Database-Architecture#reactions-table-reactions|`reactions`]] - Workflow components
-  - [[Database-Architecture#action-state-table-action_state|`action_state`]] - State tracking for change detection
+  - [[`users`|Database-Architecture#users-table-users]] - User accounts and profiles
+  - [[`oauth_login`|Database-Architecture#oauth-login-tables]] - Authentication provider credentials
+  - [[`user_oauth_login`|Database-Architecture#oauth-login-tables]] - Many-to-many relationship for user logins
+  - [[`user_service`|Database-Architecture#service-connection-table-user_service]] - Service connection credentials and tokens
+  - [[`areas`|Database-Architecture#areas-table-areas]] - User-created automation workflows
+  - [[`actions`|Database-Architecture#actions-table-actions]] and [[`reactions`|Database-Architecture#reactions-table-reactions]] - Workflow components
+  - [[`action_state`|Database-Architecture#action-state-table-action_state]] - State tracking for change detection
 
 For detailed database schema and relationships, see the [[Database-Architecture]] documentation.
 
@@ -273,24 +273,24 @@ Each service implements:
 
 **Four main tables:**
 
-**[[Database-Architecture#users-table-users|`users`]]** - Core user accounts
+**[[`users`|Database-Architecture#users-table-users]]** - Core user accounts
 ```sql
 user_id, email, name, ...
 ```
 
-**[[Database-Architecture#oauth-login-tables|`oauth_login`]]** - Authentication provider credentials
+**[[`oauth_login`|Database-Architecture#oauth-login-tables]]** - Authentication provider credentials
 ```sql
 oauth_login_id, service_name, access_token, refresh_token, email, ...
 ```
 Used for: Google, Microsoft, GitHub login
 
-**[[Database-Architecture#oauth-login-tables|`user_oauth_login`]]** - Links users to login providers
+**[[`user_oauth_login`|Database-Architecture#oauth-login-tables]]** - Links users to login providers
 ```sql
 user_oauth_login_id, user_id, oauth_login_id
 ```
 Relationship: Many-to-many (one user can have multiple OAuth logins)
 
-**[[Database-Architecture#service-connection-table-user_service|`user_service`]]** - Automation service credentials
+**[[`user_service`|Database-Architecture#service-connection-table-user_service]]** - Automation service credentials
 ```sql
 user_service_id, user_id, service_name, access_token, refresh_token, ...
 ```
@@ -343,8 +343,8 @@ The backend's `windowCloseAndCookie()` function detects the `is_mobile` flag and
 ## Related Documentation
 
 - [[Database-Architecture]] - Detailed database schema and relationships
-  - [[Database-Architecture#oauth-login-tables|OAuth tables]] structure
-  - [[Database-Architecture#relationships|Database relationships]]
+  - [[OAuth tables|Database-Architecture#oauth-login-tables]] structure
+  - [[Database relationships|Database-Architecture#relationships]]
 - [[OAuth-Login-Flow]] - Detailed authentication flow
 - [[OAuth-Service-Linking]] - Service integration flow
 - [[OAuth-Mobile-Flow]] - Mobile-specific implementation

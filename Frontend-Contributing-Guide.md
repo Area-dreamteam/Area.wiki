@@ -290,8 +290,8 @@ Ensure all tests pass locally before pushing. Review test output carefully to id
 ## Related Documentation
 
 - [[Architecture]] - Overall system architecture
-  - [[Architecture#client-layer|Client layer]] (frontend components)
-  - [[Architecture#oauth-architecture|OAuth architecture]] details
+  - [[Client layer|Architecture#client-layer]] (frontend components)
+  - [[OAuth architecture|Architecture#oauth-architecture]] details
 - [[OAuth-Login-Flow]] - OAuth authentication flow
 - [[Server-Contributing-Guide]] - Backend development
 - [[mobile-implementation-Guide]] - Mobile application development

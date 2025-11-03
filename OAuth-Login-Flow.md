@@ -6,7 +6,7 @@ The OAuth login flow allows users to authenticate using external OAuth providers
 
 ![OAuth Login Flow](oauth_login.png)
 
-> **Architecture Reference**: For detailed information about OAuth architecture components, state token validation, database schemas, and security mechanisms, see the [[Architecture#oauth-architecture|OAuth Architecture]].
+> **Architecture Reference**: For detailed information about OAuth architecture components, state token validation, database schemas, and security mechanisms, see the [[OAuth Architecture|Architecture#oauth-architecture]].
 
 ## When to Use
 

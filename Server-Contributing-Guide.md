@@ -217,7 +217,7 @@ async def admin_endpoint(
 
 ### OAuth Integration
 
-When adding a new OAuth service (see [[Architecture#oauth-architecture|OAuth Architecture]] for system design):
+When adding a new OAuth service (see [[OAuth Architecture|Architecture#oauth-architecture]] for system design):
 
 1. Add client credentials to `.env` and `core/config.py`
 2. Create service implementation in `services/[service_name].py`
@@ -231,9 +231,9 @@ When adding a new OAuth service (see [[Architecture#oauth-architecture|OAuth Arc
 ## Database Management
 
 For a comprehensive overview of the database schema, tables, and relationships, see the [[Database-Architecture]] documentation:
-- [[Database-Architecture#core-tables|Core tables]] (users, OAuth tables, service connections)
-- [[Database-Architecture#automation-workflow-tables|Automation workflow tables]] (areas, actions, reactions)
-- [[Database-Architecture#relationships|Database relationships]]
+- [[Core tables|Database-Architecture#core-tables]] (users, OAuth tables, service connections)
+- [[Automation workflow tables|Database-Architecture#automation-workflow-tables]] (areas, actions, reactions)
+- [[Database relationships|Database-Architecture#relationships]]
 
 ### Models
 

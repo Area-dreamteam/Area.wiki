@@ -174,7 +174,7 @@ actions (1) ←→ (1) action_state
 
 ## OAuth vs Automation Distinction
 
-The database architecture separates two OAuth use cases (see [[Architecture#oauth-architecture|OAuth Architecture]] for detailed flows):
+The database architecture separates two OAuth use cases (see [[OAuth Architecture|Architecture#oauth-architecture]] for detailed flows):
 
 | Use Case | Tables | Purpose |
 |----------|--------|---------|
@@ -182,8 +182,8 @@ The database architecture separates two OAuth use cases (see [[Architecture#oaut
 | **Service Automation** | `user_service` | API access for automation workflows |
 
 **Example:**
-- GitHub OAuth for login → stored in `oauth_login` (see [[Architecture#oauth-login-flow|OAuth Login Flow]])
-- GitHub service for automation (e.g., monitor commits) → stored in `user_service` (see [[Architecture#service-linking-flow-1|Service Linking Flow]])
+- GitHub OAuth for login → stored in `oauth_login` (see [[OAuth Login Flow|Architecture#oauth-login-flow]])
+- GitHub service for automation (e.g., monitor commits) → stored in `user_service` (see [[Service Linking Flow|Architecture#service-linking-flow-1]])
 - A user can have both simultaneously
 
 ## Data Flow Examples
@@ -210,7 +210,7 @@ The database architecture separates two OAuth use cases (see [[Architecture#oaut
 
 ### Cron Job Execution
 
-See [[Architecture#automation-execution-flow|Automation Execution Flow]] for complete details.
+See [[Automation Execution Flow|Architecture#automation-execution-flow]] for complete details.
 
 ```
 1. Cron job queries active areas with actions
@@ -254,8 +254,8 @@ Schema changes are managed carefully:
 ## Related Documentation
 
 - [[Architecture]] - Complete platform architecture
-  - [[Architecture#data-layer|Data layer]] architecture details
-  - [[Architecture#oauth-architecture|OAuth architecture]] with database integration
+  - [[Data layer|Architecture#data-layer]] architecture details
+  - [[OAuth architecture|Architecture#oauth-architecture]] with database integration
 - [[Server-Contributing-Guide]] - Backend development guide
 - [[Service-Implementation-Guide]] - Adding new services
 - [[OAuth-Login-Flow]] - OAuth authentication flow

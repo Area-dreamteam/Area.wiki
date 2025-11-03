@@ -6,7 +6,7 @@ Mobile apps use a specialized OAuth flow that leverages deep links and external 
 
 ![OAuth Mobile Flow](oauth_mobile.png)
 
-> **Architecture Reference**: For OAuth architecture components, state token validation, and the `windowCloseAndCookie()` function, see [[Architecture#oauth-architecture|OAuth Architecture]].
+> **Architecture Reference**: For OAuth architecture components, state token validation, and the `windowCloseAndCookie()` function, see [[OAuth Architecture|Architecture#oauth-architecture]].
 
 ## Key Difference from Web
 
@@ -24,7 +24,7 @@ The backend detects it's a mobile request via the `is_mobile` flag in the state 
 - **AppLinks** (Flutter package) - Listens for deep link events via `uriLinkStream`
 - **FlutterSecureStorage** - Encrypted storage for JWT tokens and operation context
 
-Backend component details (including `windowCloseAndCookie()`) are covered in [[Architecture#oauth-architecture|OAuth Architecture]].
+Backend component details (including `windowCloseAndCookie()`) are covered in [[OAuth Architecture|Architecture#oauth-architecture]].
 
 ## Complete Flow (Login Example)
 

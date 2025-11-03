@@ -11,12 +11,12 @@ This wiki provides comprehensive documentation for implementing OAuth services a
 ### Architecture Documentation
 
 - **[[Architecture]]** - Complete AREA platform architecture
-  - [[Architecture#system-overview|System overview]] with architecture diagram
-  - [[Architecture#technology-stack|Technology stack]] and component details
-  - [[Architecture#component-details|Client, backend, data, and external service layers]]
-  - [[Architecture#data-flow|Data flow]] and [[Architecture#oauth-architecture|OAuth architecture]]
+  - [[System overview|Architecture#system-overview]] with architecture diagram
+  - [[Technology stack|Architecture#technology-stack]] and component details
+  - [[Client, backend, data, and external service layers|Architecture#component-details]]
+  - [[Data flow|Architecture#data-flow]] and [[OAuth architecture|Architecture#oauth-architecture]]
   - Containerization with Docker
-  - [[Architecture#cicd-pipeline|CI/CD pipeline]] and [[Architecture#deployment-architecture|deployment]]
+  - [[CI/CD pipeline|Architecture#cicd-pipeline]] and [[deployment|Architecture#deployment-architecture]]
   - Performance, scalability, and security considerations
 
 - **[[Database-Architecture]]** - Detailed database schema and relationships
@@ -30,7 +30,7 @@ This wiki provides comprehensive documentation for implementing OAuth services a
 
 #### For Platform Development
 If you're contributing to the frontend, mobile, or backend:
-1. Start with the [[Architecture#system-overview|Architecture overview]] to understand the system design
+1. Start with the [[Architecture overview|Architecture#system-overview]] to understand the system design
 2. Choose your platform guide below:
    - [[Frontend-Contributing-Guide]] - Web application (Next.js)
    - [[mobile-implementation-Guide]] - Mobile application (Flutter)
@@ -142,7 +142,7 @@ Do I need automation?
 | Feature | oauth_service | Service |
 |---------|--------------|---------|
 | **Purpose** | User authentication | Automation platform |
-| **Guide** | [[Implementation-Guide]] | [[Service-Implementation-Guide]] |
+| **Guide** | [[Implementation Guide|Implementation-Guide]] | [[Service Implementation Guide|Service-Implementation-Guide]] |
 | **Base Class** | `oauth_service` | `Service` |
 | **OAuth Function** | `oauth_add_login()` | `oauth_add_link()` |
 | **Redirect URL** | `/callbacks/login/{name}` | `/callbacks/link/{name}` |
@@ -280,7 +280,7 @@ Do I need automation?
 
 ### Architecture and System Design
 - **[[Architecture]]** - Complete platform architecture with diagrams
-  - [[Architecture#oauth-architecture|OAuth architecture]] section with detailed flows
+  - [[OAuth architecture|Architecture#oauth-architecture]] section with detailed flows
 
 ### General OAuth Flows
 - **[[OAuth-Login-Flow]]** - Standard OAuth authentication flow for web
@@ -356,20 +356,20 @@ If you're stuck:
 ## Learning Path
 
 ### Beginner
-1. Start with [[Architecture#system-overview|Architecture overview]] to understand the platform
+1. Start with [[Architecture overview|Architecture#system-overview]] to understand the platform
 2. Read [[Service-vs-OAuth-Quick-Reference]] for service types
 3. Read [[Implementation-Guide]]
 4. Implement a simple login service (e.g., Generic OAuth provider)
 
 ### Intermediate
-1. Review the [[Architecture#oauth-architecture|OAuth architecture]] section
+1. Review the [[OAuth architecture|Architecture#oauth-architecture]] section
 2. Read [[Service-Implementation-Guide]]
 3. Study the `DateAndTime` service (simplest Service example)
 4. Implement a simple automation service with one Action
 
 ### Advanced
-1. Study the complete [[Architecture]] including [[Architecture#cicd-pipeline|CI/CD pipeline]]
-2. Understand the [[Architecture#oauth-architecture|OAuth architecture]] section in depth
+1. Study the complete [[Architecture]] including [[CI/CD pipeline|Architecture#cicd-pipeline]]
+2. Understand the [[OAuth architecture|Architecture#oauth-architecture]] section in depth
 3. Study the full `Github` implementation
 4. Implement both oauth_service and Service for one provider
 5. Add complex Actions with state management
