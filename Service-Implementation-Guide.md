@@ -3,10 +3,10 @@
 This guide will walk you through implementing a complete `Service` class with Actions and Reactions for automation in the AREA platform. We'll use the `Github` service class as our reference implementation.
 
 > **Related Documentation**:
-> - [OAuth Architecture](Architecture.md#oauth-architecture) - Understand the OAuth flow architecture and components
-> - [OAuth Service Linking Flow](OAuth-Service-Linking.md) - See how service linking flows work in detail
-> - [OAuth Service Implementation Guide](./Implementation-Guide.md) - For OAuth login-only services (no automation)
-> - [Service vs OAuth Quick Reference](Service-vs-OAuth-Quick-Reference.md) - Quick comparison between service types
+> - [[Architecture#oauth-architecture|OAuth Architecture]] - Understand the OAuth flow architecture and components
+> - [[OAuth-Service-Linking]] - See how service linking flows work in detail
+> - [[Implementation-Guide]] - For OAuth login-only services (no automation)
+> - [[Service-vs-OAuth-Quick-Reference]] - Quick comparison between service types
 
 ## Table of Contents
 
@@ -786,7 +786,7 @@ def check(self, session, area_action, user_id):
     return False
 ```
 
-### ⚠️ Important State Management Rules
+### Important State Management Rules
 
 1. **Always initialize state** on first run to avoid errors
 2. **Always update state** even if not triggering
@@ -1324,7 +1324,7 @@ For a simpler example, see `DateAndTime` service in `server/app/services/date_an
 
 ## Additional Resources
 
-- [OAuth Service Implementation Guide](./Implementation-Guide.md) - For login-only services
+- [[Implementation-Guide]] - For login-only services
 - [Cron Expression Guide](https://crontab.guru/)
 - [FastAPI Documentation](https://fastapi.tiangolo.com/)
 - [SQLModel Documentation](https://sqlmodel.tiangolo.com/)

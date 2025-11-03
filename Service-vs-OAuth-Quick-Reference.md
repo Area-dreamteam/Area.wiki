@@ -256,7 +256,7 @@ def oauth_callback(self, ...):
 4. Implement `oauth_callback()` using `oauth_add_login()`
 5. Add `SERVICENAME_CLIENT_ID` to settings
 
-**Full Guide**: [Implementation-Guide.md](./Implementation-Guide.md)
+**Full Guide**: [[Implementation-Guide]]
 
 ### For Service (Automation)
 
@@ -267,7 +267,7 @@ def oauth_callback(self, ...):
 5. Add helper methods for API calls
 6. Add `SERVICENAME_LINK_CLIENT_ID` to settings
 
-**Full Guide**: [Service-Implementation-Guide.md](./Service-Implementation-Guide.md)
+**Full Guide**: [[Service-Implementation-Guide]]
 
 ---
 

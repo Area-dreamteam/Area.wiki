@@ -286,3 +286,12 @@ Ensure all tests pass locally before pushing. Review test output carefully to id
 
 > [!IMPORTANT]
 > Ensure your code follows the established patterns and passes all checks before requesting review.
+
+## Related Documentation
+
+- [[Architecture]] - Overall system architecture
+  - [[Architecture#client-layer|Client layer]] (frontend components)
+  - [[Architecture#oauth-architecture|OAuth architecture]] details
+- [[OAuth-Login-Flow]] - OAuth authentication flow
+- [[Server-Contributing-Guide]] - Backend development
+- [[mobile-implementation-Guide]] - Mobile application development

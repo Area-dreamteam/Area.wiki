@@ -266,7 +266,7 @@ The mobile app uses a specialized OAuth flow with deep links:
 5. App receives deep link and extracts token
 
 > [!TIP]
-> Refer to [OAuth Mobile Flow](./OAuth-Mobile-Flow.md) for detailed implementation guidance.
+> Refer to [[OAuth-Mobile-Flow]] for detailed implementation guidance.
 
 ### Deep Link Configuration
 
@@ -379,7 +379,7 @@ If unable to connect to the backend:
 - Review existing code for patterns and conventions
 - Check Flutter documentation for framework-specific questions
 - Consult Provider documentation for state management
-- Review [OAuth Mobile Flow](./OAuth-Mobile-Flow.md) for authentication issues
+- Review [[OAuth-Mobile-Flow]] for authentication issues
 - Ask questions in your team's communication channel
 
 ## Contributing Workflow
@@ -397,8 +397,10 @@ If unable to connect to the backend:
 
 ## Related Documentation
 
-- [OAuth Mobile Flow](./OAuth-Mobile-Flow.md) - Mobile-specific OAuth implementation
-- [Architecture](./Architecture.md) - Overall system architecture
-- [Troubleshooting](./Troubleshooting.md) - Common issues and solutions
-- [Frontend Contributing Guide](./Frontend-Contributing-Guide.md) - Web frontend development
-- [Server Contributing Guide](./Server-Contributing-Guide.md) - Backend development
+- [[OAuth-Mobile-Flow]] - Mobile-specific OAuth implementation
+- [[Architecture]] - Overall system architecture
+  - [[Architecture#client-layer|Client layer]] (mobile components)
+  - [[Architecture#oauth-architecture|OAuth architecture]] details
+- [[Troubleshooting]] - Common issues and solutions
+- [[Frontend-Contributing-Guide]] - Web frontend development
+- [[Server-Contributing-Guide]] - Backend development

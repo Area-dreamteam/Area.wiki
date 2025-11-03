@@ -6,38 +6,44 @@ This wiki provides comprehensive documentation for implementing OAuth services a
 
 ### User Documentation
 
-- **[User Journey Guide (PDF)](./User-journey_AREA.pdf)** - Complete guide for end users on how to use the AREA platform, from registration to creating and managing applets
+- **[User Journey Guide (PDF)](User-journey_AREA.pdf)** - Complete guide for end users on how to use the AREA platform, from registration to creating and managing applets
 
 ### Architecture Documentation
 
-- **[Architecture Overview](./Architecture.md)** - Complete AREA platform architecture
-  - System overview with architecture diagram
-  - Technology stack and component details
-  - Client, backend, data, and external service layers
-  - Data flow and OAuth architecture
+- **[[Architecture]]** - Complete AREA platform architecture
+  - [[Architecture#system-overview|System overview]] with architecture diagram
+  - [[Architecture#technology-stack|Technology stack]] and component details
+  - [[Architecture#component-details|Client, backend, data, and external service layers]]
+  - [[Architecture#data-flow|Data flow]] and [[Architecture#oauth-architecture|OAuth architecture]]
   - Containerization with Docker
-  - CI/CD pipeline and deployment
+  - [[Architecture#cicd-pipeline|CI/CD pipeline]] and [[Architecture#deployment-architecture|deployment]]
   - Performance, scalability, and security considerations
+
+- **[[Database-Architecture]]** - Detailed database schema and relationships
+  - Complete database schema with ER diagram
+  - Table descriptions and relationships
+  - OAuth vs automation data separation
+  - Security and performance optimizations
 
 
 ### Getting Started
 
 #### For Platform Development
 If you're contributing to the frontend, mobile, or backend:
-1. Start with the [Architecture Overview](./Architecture.md) to understand the system design
+1. Start with the [[Architecture#system-overview|Architecture overview]] to understand the system design
 2. Choose your platform guide below:
-   - [Frontend Contributing Guide](./Frontend-Contributing-Guide.md) - Web application (Next.js)
-   - [Mobile Contributing Guide](./mobile-implementation-Guide.md) - Mobile application (Flutter)
-   - [Server Contributing Guide](./Server-Contributing-Guide.md) - Backend API (FastAPI)
+   - [[Frontend-Contributing-Guide]] - Web application (Next.js)
+   - [[mobile-implementation-Guide]] - Mobile application (Flutter)
+   - [[Server-Contributing-Guide]] - Backend API (FastAPI)
 
 #### For Service Implementation
 If you're adding new services or OAuth integrations:
-1. Read [Service vs OAuth: Quick Reference](./Service-vs-OAuth-Quick-Reference.md) to understand which type you need
+1. Read [[Service-vs-OAuth-Quick-Reference]] to understand which type you need
 2. Follow the appropriate implementation guide for your use case
 
 ### Implementation Guides
 
-#### [OAuth Service Implementation Guide](./Implementation-Guide.md)
+#### [[Implementation-Guide]]
 **For authentication/login services only (no automation)**
 
 Use this guide when:
@@ -63,7 +69,7 @@ Key features:
 
 ---
 
-#### [Service Implementation Guide](./Service-Implementation-Guide.md)
+#### [[Service-Implementation-Guide]]
 **For automation services with Actions and Reactions**
 
 Use this guide when:
@@ -92,7 +98,7 @@ Key features:
 
 ---
 
-#### [Service vs OAuth: Quick Reference](./Service-vs-OAuth-Quick-Reference.md)
+#### [[Service-vs-OAuth-Quick-Reference]]
 **Quick comparison and decision guide**
 
 Use this guide for:
@@ -136,7 +142,7 @@ Do I need automation?
 | Feature | oauth_service | Service |
 |---------|--------------|---------|
 | **Purpose** | User authentication | Automation platform |
-| **Guide** | [Implementation-Guide.md](./Implementation-Guide.md) | [Service-Implementation-Guide.md](./Service-Implementation-Guide.md) |
+| **Guide** | [[Implementation-Guide]] | [[Service-Implementation-Guide]] |
 | **Base Class** | `oauth_service` | `Service` |
 | **OAuth Function** | `oauth_add_login()` | `oauth_add_link()` |
 | **Redirect URL** | `/callbacks/login/{name}` | `/callbacks/link/{name}` |
@@ -151,7 +157,7 @@ Do I need automation?
 
 ### For oauth_service (Login)
 
-- [ ] Read [Implementation Guide](./Implementation-Guide.md)
+- [ ] Read [[Implementation-Guide]]
 - [ ] Create service file in `server/app/services/`
 - [ ] Implement `oauth_service` class
 - [ ] Add `_get_token()` method
@@ -165,7 +171,7 @@ Do I need automation?
 
 ### For Service (Automation)
 
-- [ ] Read [Service Implementation Guide](./Service-Implementation-Guide.md)
+- [ ] Read [[Service-Implementation-Guide]]
 - [ ] Create service file in `server/app/services/`
 - [ ] Implement `Service` class with metadata
 - [ ] Add nested `Action` classes with `check()` methods
@@ -187,14 +193,14 @@ Do I need automation?
 **Goal**: Add "Login with XYZ" button
 
 **Solution**: Implement `oauth_service`
-- **Guide**: [Implementation-Guide.md](./Implementation-Guide.md)
+- **Guide**: [[Implementation-Guide]]
 - **Example**: `GithubOauth` in `server/app/services/github.py` (lines 51-134)
 
 ### Use Case 2: Simple Automation
 **Goal**: Monitor events and trigger actions
 
 **Solution**: Implement `Service` without OAuth
-- **Guide**: [Service-Implementation-Guide.md](./Service-Implementation-Guide.md)
+- **Guide**: [[Service-Implementation-Guide]]
 - **Example**: `DateAndTime` in `server/app/services/date_and_time.py`
 
 ### Use Case 3: Full Integration
@@ -208,7 +214,7 @@ Do I need automation?
 **Goal**: Automation without user authentication
 
 **Solution**: Implement `Service` with `oauth=False`
-- **Guide**: [Service-Implementation-Guide.md](./Service-Implementation-Guide.md)
+- **Guide**: [[Service-Implementation-Guide]]
 - **Example**: `OpenMeteo` or `Podcast` services
 
 ---
@@ -273,15 +279,15 @@ Do I need automation?
 ## OAuth Flow Documentation
 
 ### Architecture and System Design
-- **[Architecture Overview](./Architecture.md)** - Complete platform architecture with diagrams
-  - OAuth architecture section with detailed flows
+- **[[Architecture]]** - Complete platform architecture with diagrams
+  - [[Architecture#oauth-architecture|OAuth architecture]] section with detailed flows
 
 ### General OAuth Flows
-- **[OAuth Login Flow](./OAuth-Login-Flow.md)** - Standard OAuth authentication flow for web
-- **[OAuth Service Linking](./OAuth-Service-Linking.md)** - Connecting third-party services to user accounts
+- **[[OAuth-Login-Flow]]** - Standard OAuth authentication flow for web
+- **[[OAuth-Service-Linking]]** - Connecting third-party services to user accounts
 
 ### Mobile-Specific OAuth
-- **[OAuth Mobile Flow](./OAuth-Mobile-Flow.md)** - Mobile OAuth implementation with deep links
+- **[[OAuth-Mobile-Flow]]** - Mobile OAuth implementation with deep links
   - Mobile-specific callback handling
   - Security considerations for mobile
 
@@ -350,20 +356,20 @@ If you're stuck:
 ## Learning Path
 
 ### Beginner
-1. Start with [Architecture Overview](./Architecture.md) to understand the platform
-2. Read [Quick Reference](./Service-vs-OAuth-Quick-Reference.md) for service types
-3. Read [OAuth Service Guide](./Implementation-Guide.md)
+1. Start with [[Architecture#system-overview|Architecture overview]] to understand the platform
+2. Read [[Service-vs-OAuth-Quick-Reference]] for service types
+3. Read [[Implementation-Guide]]
 4. Implement a simple login service (e.g., Generic OAuth provider)
 
 ### Intermediate
-1. Review the architecture's [Service Layer](./Architecture.md) section
-2. Read [Service Implementation Guide](./Service-Implementation-Guide.md)
+1. Review the [[Architecture#oauth-architecture|OAuth architecture]] section
+2. Read [[Service-Implementation-Guide]]
 3. Study the `DateAndTime` service (simplest Service example)
 4. Implement a simple automation service with one Action
 
 ### Advanced
-1. Study the complete [Architecture Overview](./Architecture.md) including CI/CD pipeline
-2. Understand the [OAuth Architecture](./Architecture.md) section in depth
+1. Study the complete [[Architecture]] including [[Architecture#cicd-pipeline|CI/CD pipeline]]
+2. Understand the [[Architecture#oauth-architecture|OAuth architecture]] section in depth
 3. Study the full `Github` implementation
 4. Implement both oauth_service and Service for one provider
 5. Add complex Actions with state management
@@ -379,4 +385,4 @@ Please open an issue or submit a pull request!
 
 ---
 
-When in doubt, check the [Quick Reference](./Service-vs-OAuth-Quick-Reference.md) or look at existing implementations in the codebase.
+When in doubt, check the [[Service-vs-OAuth-Quick-Reference]] or look at existing implementations in the codebase.

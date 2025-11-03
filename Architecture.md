@@ -83,13 +83,15 @@ The system is organized into five distinct layers:
 
 #### PostgreSQL Database
 - **Schema**:
-  - `users` - User accounts and profiles
-  - `oauth_login` - Authentication provider credentials
-  - `user_oauth_login` - Many-to-many relationship for user logins
-  - `user_service` - Service connection credentials and tokens
-  - `areas` - User-created automation workflows
-  - `actions` and `reactions` - Workflow components
-  - `action_state` - State tracking for change detection
+  - [[Database-Architecture#users-table-users|`users`]] - User accounts and profiles
+  - [[Database-Architecture#oauth-login-tables|`oauth_login`]] - Authentication provider credentials
+  - [[Database-Architecture#oauth-login-tables|`user_oauth_login`]] - Many-to-many relationship for user logins
+  - [[Database-Architecture#service-connection-table-user_service|`user_service`]] - Service connection credentials and tokens
+  - [[Database-Architecture#areas-table-areas|`areas`]] - User-created automation workflows
+  - [[Database-Architecture#actions-table-actions|`actions`]] and [[Database-Architecture#reactions-table-reactions|`reactions`]] - Workflow components
+  - [[Database-Architecture#action-state-table-action_state|`action_state`]] - State tracking for change detection
+
+For detailed database schema and relationships, see the [[Database-Architecture]] documentation.
 
 ### External Services Layer
 
@@ -271,24 +273,24 @@ Each service implements:
 
 **Four main tables:**
 
-**`users`** - Core user accounts
+**[[Database-Architecture#users-table-users|`users`]]** - Core user accounts
 ```sql
 user_id, email, name, ...
 ```
 
-**`oauth_login`** - Authentication provider credentials
+**[[Database-Architecture#oauth-login-tables|`oauth_login`]]** - Authentication provider credentials
 ```sql
 oauth_login_id, service_name, access_token, refresh_token, email, ...
 ```
 Used for: Google, Microsoft, GitHub login
 
-**`user_oauth_login`** - Links users to login providers
+**[[Database-Architecture#oauth-login-tables|`user_oauth_login`]]** - Links users to login providers
 ```sql
 user_oauth_login_id, user_id, oauth_login_id
 ```
 Relationship: Many-to-many (one user can have multiple OAuth logins)
 
-**`user_service`** - Automation service credentials
+**[[Database-Architecture#service-connection-table-user_service|`user_service`]]** - Automation service credentials
 ```sql
 user_service_id, user_id, service_name, access_token, refresh_token, ...
 ```
@@ -340,7 +342,10 @@ The backend's `windowCloseAndCookie()` function detects the `is_mobile` flag and
 
 ## Related Documentation
 
-- [OAuth Login Flow](OAuth-Login-Flow.md) - Detailed authentication flow
-- [Service Linking Flow](OAuth-Service-Linking.md) - Service integration flow
-- [Mobile Flow](OAuth-Mobile-Flow.md) - Mobile-specific implementation
-- [Implementation Guide](Implementation-Guide.md) - Add new OAuth services
+- [[Database-Architecture]] - Detailed database schema and relationships
+  - [[Database-Architecture#oauth-login-tables|OAuth tables]] structure
+  - [[Database-Architecture#relationships|Database relationships]]
+- [[OAuth-Login-Flow]] - Detailed authentication flow
+- [[OAuth-Service-Linking]] - Service integration flow
+- [[OAuth-Mobile-Flow]] - Mobile-specific implementation
+- [[Implementation-Guide]] - Add new OAuth services
